@@ -211,7 +211,7 @@ interface ApiErrorResponse {
 - **Method:** `POST`
 - **URL:** `/api/v1/auth/login`
 - **Rate Limit:** 5 requests / 15 min per IP.
-- **Request Body:** `{ "email": "admin@apexestates.com", "password": "SecurePassword123!" }`
+- **Request Body:** `{ "email": "admin@apnaproperty.com", "password": "SecurePassword123!" }`
 - **Response `200 OK`:**
   ```json
   {
@@ -220,7 +220,7 @@ interface ApiErrorResponse {
     "data": {
       "user": {
         "id": "u-101",
-        "email": "admin@apexestates.com",
+        "email": "admin@apnaproperty.com",
         "fullName": "Managing Partner",
         "role": "SUPER_ADMIN"
       },

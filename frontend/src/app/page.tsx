@@ -25,7 +25,7 @@ export default function HomePage() {
             <Building2 className="h-10 w-10 text-apex-gold" />
           </div>
           <h1 className="text-4xl md:text-6xl font-bold font-display tracking-tight text-foreground">
-            ApexEstates Platform
+            ApnaProperty Platform
           </h1>
           <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
             Production-ready real estate inventory and lead management platform engineered with Next.js 15,

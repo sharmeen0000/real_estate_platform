@@ -2,7 +2,7 @@
   "name": "@apexestates/frontend",
   "version": "1.0.0",
   "private": true,
-  "description": "Next.js 15 App Router Public Portal & Admin CRM for ApexEstates",
+  "description": "Next.js 15 App Router Public Portal & Admin CRM for ApnaProperty",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",

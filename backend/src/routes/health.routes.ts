@@ -7,7 +7,7 @@ const router = Router();
 router.get('/', (_req: Request, res: Response) => {
   const healthData = {
     status: 'healthy',
-    system: 'ApexEstates REST API Gateway',
+    system: 'ApnaProperty REST API Gateway',
     version: '1.0.0',
     environment: env.NODE_ENV,
     timestamp: new Date().toISOString(),
@@ -15,7 +15,7 @@ router.get('/', (_req: Request, res: Response) => {
     nodeVersion: process.version,
   };
 
-  sendSuccess(res, healthData, 'ApexEstates API Gateway is operational');
+  sendSuccess(res, healthData, 'ApnaProperty API Gateway is operational');
 });
 
 export const healthRoutes = router;

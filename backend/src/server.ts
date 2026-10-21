@@ -6,7 +6,7 @@ const PORT = env.PORT || 5000;
 const server = app.listen(PORT, () => {
   console.log(`
   🏛️  ======================================================
-  🏛️  ApexEstates REST API Service
+  🏛️  ApnaProperty REST API Service
   🏛️  Environment: ${env.NODE_ENV}
   🏛️  Port:        ${PORT}
   🏛️  Health:      http://localhost:${PORT}/api/v1/health

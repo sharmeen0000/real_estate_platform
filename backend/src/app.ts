@@ -40,7 +40,7 @@ app.use('/api/v1', rootRouter);
 // 6. Root Route Welcome
 app.get('/', (_req: Request, res: Response) => {
   res.json({
-    message: 'ApexEstates REST API Service',
+    message: 'ApnaProperty REST API Service',
     docs: '/api/v1/health',
     status: 'online',
   });

@@ -2,7 +2,7 @@
 ## Production-Ready Real Estate & Lead Management Platform
 
 **Document Version:** 1.0.0  
-**Brand Identity:** *ApexEstates* (Luxury Architectural Precision & Prime Real Estate)  
+**Brand Identity:** *ApnaProperty* (Luxury Architectural Precision & Prime Real Estate)  
 **Design Philosophy:** Editorial Luxury, High Information Density, Zero Clutter, Fluid Motion  
 
 ---

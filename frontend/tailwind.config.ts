@@ -50,7 +50,7 @@ const config: Config = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        // ApexEstates Custom Luxury Brand Palette
+        // ApnaProperty Custom Luxury Brand Palette
         apex: {
           obsidian: '#0B0F17',
           midnight: '#111827',

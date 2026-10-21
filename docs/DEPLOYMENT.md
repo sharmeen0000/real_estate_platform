@@ -44,7 +44,7 @@ STORAGE_DRIVER=local
 UPLOAD_DIR="./uploads"
 # Optional S3/Cloudflare R2/DigitalOcean Spaces:
 # STORAGE_DRIVER=s3
-# S3_BUCKET_NAME=apexestates-media
+# S3_BUCKET_NAME=apnaproperty-media
 # S3_REGION=us-east-1
 # S3_ACCESS_KEY_ID=
 # S3_SECRET_ACCESS_KEY=
@@ -58,7 +58,7 @@ SMTP_PORT=465
 SMTP_SECURE=true
 SMTP_USER=inquiries@yourdomain.com
 SMTP_PASS="YourEmailPasswordHere"
-EMAIL_FROM_NAME="ApexEstates Inquiries"
+EMAIL_FROM_NAME="ApnaProperty Inquiries"
 EMAIL_FROM_ADDRESS=inquiries@yourdomain.com
 ADMIN_NOTIFICATION_EMAIL=admin@yourdomain.com
 
@@ -85,12 +85,12 @@ services:
     container_name: apexestates_mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: password
-      MYSQL_DATABASE: realestate_db
-      MYSQL_USER: realestate_user
-      MYSQL_PASSWORD: realestate_pass
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-apexestates_root_dev_secret}
+      MYSQL_DATABASE: ${DB_NAME:-realestate_db}
+      MYSQL_USER: ${DB_USER:-realestate_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-apexestates_dev_secret_pass}
     ports:
-      - "3306:3306"
+      - "${DB_PORT:-3307}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
 
@@ -106,7 +106,7 @@ cd realestate
 
 # 2. Configure environment variables
 cp .env.example .env
-# Default DATABASE_URL="mysql://realestate_user:realestate_pass@localhost:3306/realestate_db"
+# Default DATABASE_URL="mysql://realestate_user:realestate_pass@localhost:3307/realestate_db"
 
 # 3. Start local MySQL 8 container with persistent volume
 docker compose up -d

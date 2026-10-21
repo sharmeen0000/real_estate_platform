@@ -1,5 +1,5 @@
 # Engineering Rules & Guidelines (RULES.md)
-## ApexEstates — Production-Ready Real Estate & Lead Platform
+## ApnaProperty — Production-Ready Real Estate & Lead Platform
 
 **Document Version:** 1.0.0  
 **Status:** Mandatory Engineering Standard (Applies to all agents, developers, and AI assistants)  
@@ -102,7 +102,7 @@ Strictly adhere to [**docs/TECH.md**](file:///d:/personal%20project/realestate/d
 
 ### G. Design and Accessibility
 
-1. **Bespoke Luxury Visual Identity:** Adhere to the *ApexEstates* design philosophy outlined in [**docs/UI_UX_SPEC.md**](file:///d:/personal%20project/realestate/docs/UI_UX_SPEC.md) (Deep Obsidian `#0B0F17`, Midnight Slate `#111827`, Warm Champagne Gold `#C5A059`, Emerald Success `#10B981`).
+1. **Bespoke Luxury Visual Identity:** Adhere to the *ApnaProperty* design philosophy outlined in [**docs/UI_UX_SPEC.md**](file:///d:/personal%20project/realestate/docs/UI_UX_SPEC.md) (Deep Obsidian `#0B0F17`, Midnight Slate `#111827`, Warm Champagne Gold `#C5A059`, Emerald Success `#10B981`).
 2. **Responsive Fluidity:** Both the public web portal and the admin CRM must render flawlessly across mobile (`375px`), tablet (`768px`), desktop (`1024px`), and ultra-wide screens (`1536px`).
 3. **Accessibility (WCAG 2.1 AA):** All interactive elements must support keyboard navigation, clear visible focus rings, explicit ARIA labels, semantic HTML structure, and sufficient color contrast ratios.
 4. **Motion Restraint:** Animations built with `framer-motion` must remain subtle, purposeful, and non-blocking. Always respect `prefers-reduced-motion: reduce`.

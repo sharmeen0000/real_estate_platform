@@ -12,16 +12,18 @@ node_modules/
 *.pem
 *.key
 
-# Next.js Build Artifacts
+# Next.js & TypeScript Build Artifacts
 frontend/.next/
 frontend/out/
+*.tsbuildinfo
 
 # Backend Build Artifacts
 backend/dist/
 backend/build/
 
 # Uploaded media (Local development uploads)
-backend/uploads/
+backend/uploads/*
+!backend/uploads/**/.gitkeep
 uploads/
 
 # Prisma Artifacts (Generated engine binaries if outside node_modules)

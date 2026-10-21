@@ -11,7 +11,7 @@ const envSchema = z.object({
   PORT: z.string().default('5000').transform((val) => parseInt(val, 10)),
   FRONTEND_URL: z.string().default('http://localhost:3000'),
   API_BASE_URL: z.string().default('http://localhost:5000/api/v1'),
-  DATABASE_URL: z.string().default('mysql://realestate_user:realestate_pass@localhost:3306/realestate_db'),
+  DATABASE_URL: z.string().default('mysql://realestate_user:realestate_pass@localhost:3307/realestate_db'),
   JWT_SECRET: z.string().default('dev-insecure-jwt-secret-replace-in-production-64-characters-min'),
   JWT_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_SECRET: z.string().default('dev-insecure-refresh-jwt-secret-replace-in-production-64-chars'),

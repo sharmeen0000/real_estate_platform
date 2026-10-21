@@ -15,7 +15,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'ApexEstates | Luxury Real Estate & Property Investments',
+  title: 'ApnaProperty | Luxury Real Estate & Property Investments',
   description:
     'Discover premier luxury properties, bespoke architectural residences, and prime real estate investments.',
 };

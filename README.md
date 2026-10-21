@@ -1,4 +1,4 @@
-# ApexEstates — Production-Ready Real Estate & Lead Platform
+# ApnaProperty — Production-Ready Real Estate & Lead Platform
 
 A modern, relational-database-driven real estate platform and lead management CRM inspired by the comprehensive functionality of **Zameen.com** with a bespoke luxury architectural visual identity.
 
@@ -28,7 +28,7 @@ Before implementation, the complete system was specified and documented under [`
 | [**ARCHITECTURE.md**](file:///d:/personal%20project/realestate/docs/ARCHITECTURE.md) | System Architecture: Layer responsibilities, data flow, and Architecture Decision Records (ADR-001 to ADR-004). |
 | [**DATABASE.md**](file:///d:/personal%20project/realestate/docs/DATABASE.md) | Database Specification: Full ER diagram, data dictionary, composite search indexes, complete Prisma schema, and seed strategy. |
 | [**API_SPEC.md**](file:///d:/personal%20project/realestate/docs/API_SPEC.md) | REST API Contract: All public and protected endpoints with query parameters, request/response bodies, Zod rules, and HTTP status codes. |
-| [**UI_UX_SPEC.md**](file:///d:/personal%20project/realestate/docs/UI_UX_SPEC.md) | UI/UX Specification: Brand identity (*ApexEstates*), typography, luxury color tokens, responsive breakpoints, component states, and motion rules. |
+| [**UI_UX_SPEC.md**](file:///d:/personal%20project/realestate/docs/UI_UX_SPEC.md) | UI/UX Specification: Brand identity (*ApnaProperty*), typography, luxury color tokens, responsive breakpoints, component states, and motion rules. |
 | [**COMPONENT_ARCHITECTURE.md**](file:///d:/personal%20project/realestate/docs/COMPONENT_ARCHITECTURE.md) | Component Architecture: Component tree, client vs server component boundaries, and strict TypeScript props interfaces. |
 | [**PROJECT_STRUCTURE.md**](file:///d:/personal%20project/realestate/docs/PROJECT_STRUCTURE.md) | Project Structure: Directory organization for `frontend/`, `backend/`, and `database/`. |
 | [**IMPLEMENTATION_PLAN.md**](file:///d:/personal%20project/realestate/docs/IMPLEMENTATION_PLAN.md) | Phased Implementation Plan: 9 detailed phases with dependencies, acceptance criteria, and status tracking. |

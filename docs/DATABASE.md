@@ -227,7 +227,7 @@ erDiagram
 #### 2.2 Leads Table (`leads`)
 - `id`: `VARCHAR(36)` (UUID v4), Primary Key.
 - `referenceCode`: `VARCHAR(16)` (e.g., `LD-84910`), Unique, Indexed.
-- `propertyId`: `VARCHAR(36)`, Nullable, Foreign Key $\rightarrow$ `properties(id)`, On Delete Cascade.
+- `propertyId`: `VARCHAR(36)`, Nullable, Foreign Key $\rightarrow$ `properties(id)`, On Delete Set Null.
 - `assignedAgentId`: `VARCHAR(36)`, Nullable, Foreign Key $\rightarrow$ `users(id)`, On Delete Set Null, Indexed.
 - `fullName`: `VARCHAR(120)`, Not Null.
 - `email`: `VARCHAR(180)`, Not Null, Indexed.
@@ -503,7 +503,7 @@ model Lead {
   id               String         @id @default(uuid())
   referenceCode    String         @unique
   propertyId       String?
-  property         Property?      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  property         Property?      @relation(fields: [propertyId], references: [id], onDelete: SetNull)
   assignedAgentId  String?
   assignedAgent    User?          @relation(fields: [assignedAgentId], references: [id], onDelete: SetNull)
   fullName         String
@@ -545,8 +545,8 @@ model Appointment {
   referenceCode     String            @unique
   leadId            String?
   lead              Lead?             @relation(fields: [leadId], references: [id], onDelete: SetNull)
-  propertyId        String
-  property          Property          @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  propertyId        String?
+  property          Property?         @relation(fields: [propertyId], references: [id], onDelete: SetNull)
   agentId           String?
   agent             User?             @relation(fields: [agentId], references: [id], onDelete: SetNull)
   scheduledDateTime DateTime

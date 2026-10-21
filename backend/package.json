@@ -2,7 +2,7 @@
   "name": "@apexestates/backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Express.js + TypeScript REST API Gateway for ApexEstates",
+  "description": "Express.js + TypeScript REST API Gateway for ApnaProperty",
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
