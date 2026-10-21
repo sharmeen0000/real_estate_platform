@@ -1,0 +1,329 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  AGENT
+}
+
+enum Purpose {
+  FOR_SALE
+  FOR_RENT
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  UNDER_OFFER
+  RESERVED
+  SOLD
+  RENTED
+}
+
+enum AreaUnit {
+  MARLA
+  SQFT
+  SQYD
+  KANAL
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  VIEWING_SCHEDULED
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum LeadPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum ActivityType {
+  INQUIRY_CREATED
+  CALL
+  WHATSAPP
+  EMAIL
+  NOTE
+  STATUS_CHANGE
+}
+
+enum AppointmentStatus {
+  REQUESTED
+  CONFIRMED
+  RESCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+enum AppointmentType {
+  IN_PERSON
+  VIRTUAL_CALL
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  avatarUrl    String?
+  role         Role          @default(AGENT)
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  properties    Property[]
+  leads         Lead[]
+  appointments  Appointment[]
+  activities    LeadActivity[]
+  auditLogs     AuditLog[]
+  notifications Notification[]
+
+  @@map("users")
+}
+
+model Location {
+  id        String     @id @default(uuid())
+  city      String
+  area      String
+  society   String?
+  slug      String     @unique
+  latitude  Decimal?   @db.Decimal(10, 8)
+  longitude Decimal?   @db.Decimal(11, 8)
+  createdAt DateTime   @default(now())
+
+  properties Property[]
+
+  @@unique([city, area, society])
+  @@map("locations")
+}
+
+model PropertyCategory {
+  id          String     @id @default(uuid())
+  name        String     @unique
+  slug        String     @unique
+  parentType  String     // RESIDENTIAL, COMMERCIAL, PLOT
+  icon        String?
+  description String?
+
+  properties  Property[]
+
+  @@map("property_categories")
+}
+
+model Development {
+  id            String     @id @default(uuid())
+  name          String
+  slug          String     @unique
+  developerName String?
+  description   String?    @db.Text
+  bannerImage   String?
+  createdAt     DateTime   @default(now())
+
+  properties    Property[]
+
+  @@map("developments")
+}
+
+model Property {
+  id                 String             @id @default(uuid())
+  referenceCode      String             @unique
+  slug               String             @unique
+  title              String
+  description        String             @db.Text
+  price              Decimal            @db.Decimal(14, 2)
+  purpose            Purpose
+  publicationStatus  PublicationStatus  @default(DRAFT)
+  availabilityStatus AvailabilityStatus @default(AVAILABLE)
+  bedrooms           Int?
+  bathrooms          Int?
+  areaSize           Decimal            @db.Decimal(10, 2)
+  areaUnit           AreaUnit           @default(MARLA)
+  address            String
+
+  locationId         String
+  location           Location           @relation(fields: [locationId], references: [id], onDelete: Restrict)
+
+  categoryId         String
+  category           PropertyCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  developmentId      String?
+  development        Development?       @relation(fields: [developmentId], references: [id], onDelete: SetNull)
+
+  listingAgentId     String?
+  listingAgent       User?              @relation(fields: [listingAgentId], references: [id], onDelete: SetNull)
+
+  isFeatured         Boolean            @default(false)
+  virtualTour3dUrl   String?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  images             PropertyImage[]
+  amenities          PropertyAmenityMapping[]
+  leads              Lead[]
+  appointments       Appointment[]
+
+  @@index([publicationStatus, purpose, categoryId, locationId, price])
+  @@index([publicationStatus, isFeatured, createdAt])
+  @@map("properties")
+}
+
+model PropertyImage {
+  id           String    @id @default(uuid())
+  propertyId   String
+  property     Property  @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  originalUrl  String
+  mediumUrl    String?
+  thumbnailUrl String?
+  displayOrder Int       @default(0)
+  isPrimary    Boolean   @default(false)
+  caption      String?
+  createdAt    DateTime  @default(now())
+
+  @@index([propertyId, displayOrder])
+  @@map("property_images")
+}
+
+model Amenity {
+  id        String                   @id @default(uuid())
+  name      String                   @unique
+  slug      String                   @unique
+  category  String                   // GENERAL, SECURITY, LEISURE
+  iconName  String?
+
+  properties PropertyAmenityMapping[]
+
+  @@map("amenities")
+}
+
+model PropertyAmenityMapping {
+  propertyId String
+  amenityId  String
+
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  amenity    Amenity  @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  @@id([propertyId, amenityId])
+  @@map("property_amenity_mappings")
+}
+
+model Lead {
+  id               String         @id @default(uuid())
+  referenceCode    String         @unique
+  propertyId       String?
+  property         Property?      @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  assignedAgentId  String?
+  assignedAgent    User?          @relation(fields: [assignedAgentId], references: [id], onDelete: SetNull)
+  fullName         String
+  email            String
+  phone            String
+  message          String         @db.Text
+  status           LeadStatus     @default(NEW)
+  priority         LeadPriority   @default(MEDIUM)
+  source           String         @default("WEBSITE_INQUIRY")
+  lostReason       String?
+  nextFollowUpDate DateTime?
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  activities       LeadActivity[]
+  appointments     Appointment[]
+
+  @@index([status, assignedAgentId])
+  @@index([phone, propertyId, createdAt])
+  @@map("leads")
+}
+
+model LeadActivity {
+  id           String       @id @default(uuid())
+  leadId       String
+  lead         Lead         @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  agentId      String?
+  agent        User?        @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  activityType ActivityType
+  notes        String       @db.Text
+  createdAt    DateTime     @default(now())
+
+  @@index([leadId, createdAt])
+  @@map("lead_activities")
+}
+
+model Appointment {
+  id                String            @id @default(uuid())
+  referenceCode     String            @unique
+  leadId            String?
+  lead              Lead?             @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  propertyId        String
+  property          Property          @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  agentId           String?
+  agent             User?             @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  scheduledDateTime DateTime
+  appointmentType   AppointmentType   @default(IN_PERSON)
+  status            AppointmentStatus @default(REQUESTED)
+  visitorNotes      String?           @db.Text
+  agentNotes        String?           @db.Text
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  @@index([scheduledDateTime, status])
+  @@map("appointments")
+}
+
+model Notification {
+  id              String   @id @default(uuid())
+  recipientUserId String
+  recipientUser   User     @relation(fields: [recipientUserId], references: [id], onDelete: Cascade)
+  title           String
+  message         String   @db.Text
+  actionUrl       String?
+  isRead          Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  @@index([recipientUserId, isRead])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityName String
+  entityId   String
+  oldValues  Json?
+  newValues  Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityName, entityId])
+  @@index([userId, createdAt])
+  @@map("audit_logs")
+}
+
+model SiteSetting {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String   @db.Text
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@map("site_settings")
+}
