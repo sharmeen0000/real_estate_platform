@@ -3,19 +3,40 @@ node_modules/
 .pnp
 .pnp.js
 
-# Environment Variables & Secrets
+# Environment Variables & Secrets (Prevent any real credentials from reaching Git)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+.env*.local
+!.env.example
+!.env.*.example
 *.pem
 *.key
+*.cert
+*.crt
+*.pfx
+*.p12
+secrets/
+*.secret
+secrets.json
+secret.json
+credentials.json
+*.token
+tokens.json
+
+# API Client Scratch, Interactive Requests & Postman Collections (Security: user credentials & session tokens)
+api.http
+*.http
+*.rest
+*postman*
+*.postman_collection.json
+*.postman_environment.json
+docs/ApnaProperty.postman_collection.json
 
 # Next.js & TypeScript Build Artifacts
 frontend/.next/
 frontend/out/
 *.tsbuildinfo
+database/dist/
 
 # Backend Build Artifacts
 backend/dist/
@@ -26,9 +47,14 @@ backend/uploads/*
 !backend/uploads/**/.gitkeep
 uploads/
 
-# Prisma Artifacts (Generated engine binaries if outside node_modules)
+# Prisma Artifacts & Database Dumps
 database/prisma/*.db
 database/prisma/*.db-journal
+*.sqlite
+*.sql.gz
+*.sql.tar
+*.dump
+*.bak
 
 # Logs
 logs/
@@ -38,11 +64,14 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Testing & Coverage
+# Testing, Scratch & Coverage
 coverage/
 .nyc_output/
 test-results/
 playwright-report/
+scratch/
+tmp/
+temp/
 
 # OS and Editor Files
 .DS_Store

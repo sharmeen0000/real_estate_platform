@@ -1,6 +1,7 @@
 import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
 import path from 'path';
 import { env } from './config/environment';
 import { rootRouter } from './routes';
@@ -17,18 +18,26 @@ app.use(
 );
 
 // 2. CORS Whitelist
+const allowedOrigins =
+  env.NODE_ENV === 'production'
+    ? [env.FRONTEND_URL]
+    : [env.FRONTEND_URL, 'http://localhost:3000', 'http://127.0.0.1:3000'];
+
 app.use(
   cors({
-    origin: [env.FRONTEND_URL, 'http://localhost:3000', 'http://127.0.0.1:3000'],
+    origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
   })
 );
 
-// 3. Body Parsers
+
+// 3. Body & Cookie Parsers
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+app.use(cookieParser(env.COOKIE_SECRET));
+
 
 // 4. Static Media Uploads Serving
 const uploadsPath = path.resolve(process.cwd(), env.UPLOAD_DIR);

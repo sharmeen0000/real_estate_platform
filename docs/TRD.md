@@ -127,7 +127,8 @@
 
 - **Authentication Scheme:** JSON Web Tokens (JWT).
   - Short-lived Access Token (15–30 minutes) containing `{ userId, email, role }`.
-  - Long-lived Refresh Token (7 days) stored as a secure, HTTP-only, SameSite cookie, with hash stored in database for immediate token revocation.
+  - Long-lived Refresh Token (7 days) stored as a secure, HTTP-only, SameSite cookie (`Path=/api/v1/auth`). Hashed with SHA-256 and persisted in `refresh_tokens` table with family ID tracking, concurrency-safe atomic rotation, token reuse detection, and single-session revocation on logout.
+
 - **Password Protection:** `bcryptjs` with salt round factor 12. Passwords are never returned in database selects (`select: { password: false }`).
 - **Role Hierarchy:**
   ```

@@ -16,6 +16,7 @@ erDiagram
     USERS ||--o{ APPOINTMENTS : "assigned to"
     USERS ||--o{ AUDIT_LOGS : "performed"
     USERS ||--o{ LEAD_ACTIVITIES : "logged"
+    USERS ||--o{ REFRESH_TOKENS : "owns sessions"
 
     LOCATIONS ||--o{ PROPERTIES : "situated in"
     PROPERTY_CATEGORIES ||--o{ PROPERTIES : "categorizes"
@@ -194,6 +195,17 @@ erDiagram
         string description
         datetime updatedAt
     }
+
+    REFRESH_TOKENS {
+        string id PK
+        string userId FK
+        string tokenHash UK
+        string familyId
+        boolean isRevoked
+        datetime expiresAt
+        datetime createdAt
+        datetime updatedAt
+    }
 ```
 
 ---
@@ -370,6 +382,7 @@ model User {
   activities   LeadActivity[]
   auditLogs    AuditLog[]
   notifications Notification[]
+  refreshTokens RefreshToken[]
 
   @@map("users")
 }
@@ -600,6 +613,22 @@ model SiteSetting {
   updatedAt   DateTime @updatedAt
 
   @@map("site_settings")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique @db.VarChar(64)
+  familyId  String   @db.VarChar(36)
+  isRevoked Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, isRevoked])
+  @@index([familyId])
+  @@map("refresh_tokens")
 }
 ```
 

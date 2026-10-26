@@ -228,12 +228,20 @@ interface ApiErrorResponse {
     }
   }
   ```
-  *(Refresh token set as `httpOnly; Secure; SameSite=Lax` cookie).*
+  *(Refresh token set as `httpOnly; Secure; SameSite=Lax; Path=/api/v1/auth` cookie; only SHA-256 hash is persisted in `refresh_tokens`).*
 
-#### 3.2 Token Refresh & Logout
-- `POST /api/v1/auth/refresh`: Issues fresh access token using cookie.
-- `POST /api/v1/auth/logout`: Revokes refresh token in database and clears cookie.
-- `GET /api/v1/auth/me`: Returns current session user profile.
+#### 3.2 Token Refresh, Logout & Profile
+- `POST /api/v1/auth/refresh`: Reads `refreshToken` cookie, SHA-256 hashes it, and atomically rotates the token in `refresh_tokens`:
+  - **Atomic Rotation:** Revokes current token record and generates a new cryptographically secure refresh token within the same `familyId`.
+  - **Reuse Detection:** If an already-revoked refresh token is replayed, the platform flags token theft, revokes all tokens within that `familyId`, clears client cookies, and returns `401 Unauthorized` (`SESSION_REVOKED`).
+  - **Active User Enforcement:** Verifies user account is active before issuing a fresh 15-minute access token (`accessToken`).
+  - **Safe Error Handling:** Clears client cookie on rejection.
+- `POST /api/v1/auth/logout`: Reads `refreshToken` cookie, SHA-256 hashes it, revokes only that specific session record (`isRevoked: true`), and clears the cookie (`Path=/api/v1/auth`). Other active device sessions for the user remain unaffected.
+  > [!NOTE]
+  > **Security Architecture (Phase E2.7):**
+  > Database-backed refresh tokens are stored exclusively as 64-character SHA-256 hashes in `refresh_tokens`. Raw refresh tokens are never persisted in the database or logged. Token rotation is concurrency-safe and enforces family-wide revocation on token replay. Existing issued access tokens remain stateless with a 15-minute lifespan and enforce role-based authorization via `requireAuth`.
+- `GET /api/v1/auth/me`: Requires a valid access token in `Authorization: Bearer <token>` and returns the active user profile (`id`, `email`, `fullName`, `role`, `phone`, `avatarUrl`). Returns `401 Unauthorized` if the token is missing, expired, or invalid.
+
 
 ---
 
