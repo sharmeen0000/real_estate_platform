@@ -242,7 +242,7 @@ export const getLookups = async (_req: Request, res: Response, next: NextFunctio
       prisma.location.findMany({ orderBy: [{ city: 'asc' }, { area: 'asc' }], select: { id: true, city: true, area: true, society: true } }),
       prisma.propertyCategory.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true, slug: true, parentType: true } }),
       prisma.amenity.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true, category: true } }),
-      prisma.development.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true } }),
+      prisma.development.findMany({ orderBy: { name: 'asc' }, select: { id: true, name: true, developerName: true, description: true, bannerImage: true } }),
       prisma.user.findMany({ where: { isActive: true }, orderBy: { fullName: 'asc' }, select: { id: true, fullName: true, role: true } }),
     ]);
     sendSuccess(res, { locations, categories, amenities, developments, agents }, 'Lookups retrieved');

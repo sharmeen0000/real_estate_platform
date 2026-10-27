@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { serverGet } from '@/lib/api';
 import { SITE_URL } from '@/lib/site';
-import type { PropertyCardData, BlogCard } from '@/lib/types';
+import type { PropertyCardData, BlogCard, DevelopmentCard } from '@/lib/types';
+import { getSettings } from '@/lib/settings';
 
 export const revalidate = 3600;
 
@@ -25,5 +26,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     res.data.forEach((a) => entries.push({ url: `${SITE_URL}/blog/${a.slug}`, lastModified: a.publishedAt ? new Date(a.publishedAt) : undefined, changeFrequency: 'monthly', priority: 0.5 }));
     if (!res.meta?.hasNextPage) break;
   }
+  // Developments with available properties
+  const devs = await serverGet<DevelopmentCard[]>('/public/developments');
+  entries.push({ url: `${SITE_URL}/developments`, changeFrequency: 'weekly', priority: 0.6 });
+  devs?.data.forEach((d) => entries.push({ url: `${SITE_URL}/developments/${d.slug}`, changeFrequency: 'weekly', priority: 0.6 }));
+  // Text pages are listed only once the owner has actually published text (empty pages are noindex)
+  const s = await getSettings();
+  if (s.about_content) entries.push({ url: `${SITE_URL}/about`, changeFrequency: 'yearly', priority: 0.4 });
+  if (s.privacy_content) entries.push({ url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 });
+  if (s.terms_content) entries.push({ url: `${SITE_URL}/terms`, changeFrequency: 'yearly', priority: 0.2 });
   return entries;
 }

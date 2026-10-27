@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Building2, LayoutDashboard, Home, Users, CalendarDays, LogOut, Menu, X, Bell, Loader2, Database, UserCog, Newspaper } from 'lucide-react';
+import { Building2, LayoutDashboard, Home, Users, CalendarDays, LogOut, Menu, X, Bell, Loader2, Database, UserCog, Newspaper, SlidersHorizontal } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 
@@ -13,6 +13,7 @@ const NAV: { href: string; label: string; icon: typeof Home; exact?: boolean; ad
   { href: '/admin/leads', label: 'Leads', icon: Users },
   { href: '/admin/appointments', label: 'Appointments', icon: CalendarDays },
   { href: '/admin/blog', label: 'Blog', icon: Newspaper, adminOnly: true },
+  { href: '/admin/settings', label: 'Site settings', icon: SlidersHorizontal, adminOnly: true },
   { href: '/admin/master-data', label: 'Master data', icon: Database, adminOnly: true },
   { href: '/admin/staff', label: 'Staff', icon: UserCog, adminOnly: true },
 ];

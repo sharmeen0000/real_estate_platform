@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { Role } from '@prisma/client';
+import { imageRef } from './blog.validator';
 
 export const locationSchema = z.object({
   city: z.string().trim().min(2).max(80),
@@ -26,6 +27,7 @@ export const developmentSchema = z.object({
   name: z.string().trim().min(2).max(120),
   developerName: z.string().trim().max(120).nullable().optional(),
   description: z.string().trim().max(5000).nullable().optional(),
+  bannerImage: imageRef.nullable().optional(), // https:// URL or /uploads/ path only
 });
 
 const passwordSchema = z

@@ -7,6 +7,8 @@ import { createLeadSchema, createAppointmentSchema } from '../validators/lead.va
 import { leadRateLimiter } from '../middleware/rate-limit.middleware';
 import { createLead, createAppointment } from '../controllers/public-lead.controller';
 import { listPublicPosts, getPublicPost } from '../controllers/blog.controller';
+import { getPublicSettings } from '../controllers/settings.controller';
+import { listPublicDevelopments, getPublicDevelopment } from '../controllers/development.controller';
 import { publicBlogListSchema } from '../validators/blog.validator';
 
 const router = Router();
@@ -34,6 +36,11 @@ router.get('/categories', publicController.getCategories);
 
 // Standard property amenities
 router.get('/amenities', publicController.getAmenities);
+
+// Whitelisted site settings (contact details, hero text, About/Privacy/Terms) and developments
+router.get('/settings', getPublicSettings);
+router.get('/developments', listPublicDevelopments);
+router.get('/developments/:slug', getPublicDevelopment);
 
 // Published blog articles
 router.get('/blog', validateQuery(publicBlogListSchema), listPublicPosts);

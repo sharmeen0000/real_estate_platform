@@ -118,3 +118,16 @@ export interface AdminBlogPost extends BlogPostPublic {
   status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
   createdAt: string;
 }
+
+export interface DevelopmentCard {
+  slug: string;
+  name: string;
+  developerName: string | null;
+  description: string | null;
+  bannerImage: string | null;
+  propertyCount: number;
+}
+
+export interface DevelopmentDetail extends Omit<DevelopmentCard, 'propertyCount'> {
+  properties: PropertyCardData[];
+}

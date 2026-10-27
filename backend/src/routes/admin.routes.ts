@@ -10,6 +10,8 @@ import * as master from '../controllers/admin-master.controller';
 import * as mv from '../validators/master.validator';
 import * as blog from '../controllers/blog.controller';
 import * as bv from '../validators/blog.validator';
+import * as settings from '../controllers/settings.controller';
+import { settingsUpdateSchema } from '../services/site-settings';
 import { AppError } from '../utils/api-response';
 
 const router = Router();
@@ -82,5 +84,9 @@ router.post('/blog', requireRole(ADMINS), validateBody(bv.blogBodySchema), blog.
 router.get('/blog/:id', requireRole(ADMINS), blog.getPost);
 router.put('/blog/:id', requireRole(ADMINS), validateBody(bv.blogUpdateSchema), blog.updatePost);
 router.patch('/blog/:id/status', requireRole(ADMINS), validateBody(bv.blogStatusSchema), blog.setPostStatus);
+
+// Site settings: hero text, contact details, social links, About/Privacy/Terms text (administrators only)
+router.get('/settings', requireRole(ADMINS), settings.getAdminSettings);
+router.put('/settings', requireRole(ADMINS), validateBody(settingsUpdateSchema), settings.updateSettings);
 
 export const adminRoutes = router;

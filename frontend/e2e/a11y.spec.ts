@@ -12,7 +12,7 @@ async function audit(page: Page, label: string): Promise<void> {
   expect(summary, `${label} has accessibility violations:\n${summary.join('\n')}`).toEqual([]);
 }
 
-const PUBLIC = ['/', '/properties', '/properties/the-grand-clifton-penthouse', '/blog', '/contact', '/admin/login', '/properties?city=Lahore&minPrice=1'];
+const PUBLIC = ['/', '/properties', '/properties/the-grand-clifton-penthouse', '/blog', '/contact', '/about', '/privacy', '/terms', '/developments', '/admin/login', '/properties?city=Lahore&minPrice=1'];
 
 test.describe('public pages', () => {
   for (const path of PUBLIC) {
@@ -40,7 +40,7 @@ test.describe('public pages', () => {
 });
 
 test.describe('admin pages', () => {
-  const ADMIN_PAGES = ['/admin', '/admin/properties', '/admin/properties/new', '/admin/leads', '/admin/appointments', '/admin/blog', '/admin/blog/new', '/admin/master-data', '/admin/staff'];
+  const ADMIN_PAGES = ['/admin', '/admin/properties', '/admin/properties/new', '/admin/leads', '/admin/appointments', '/admin/blog', '/admin/blog/new', '/admin/master-data', '/admin/staff', '/admin/settings'];
 
   test('axe: every admin screen', async ({ browser }) => {
     test.setTimeout(240_000);

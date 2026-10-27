@@ -9,14 +9,14 @@ import type { Lookups } from '@/lib/types';
 import { PageHeader, Spinner, ErrorBox, useFetch, btnDark, btnGhost } from '@/components/admin/ui';
 import { inputClass } from '@/components/site/lead-forms';
 
-interface FieldDef { key: string; label: string; options?: string[] }
+interface FieldDef { key: string; label: string; options?: string[]; multiline?: boolean; help?: string }
 interface EntityDef { id: keyof Pick<Lookups, 'locations' | 'categories' | 'amenities' | 'developments'>; label: string; path: string; fields: FieldDef[]; title: (r: Record<string, string>) => string }
 
 const ENTITIES: EntityDef[] = [
   { id: 'locations', label: 'Locations', path: 'locations', fields: [{ key: 'city', label: 'City' }, { key: 'area', label: 'Area' }, { key: 'society', label: 'Society (optional)' }], title: (r) => `${r.society ? `${r.society}, ` : ''}${r.area}, ${r.city}` },
   { id: 'categories', label: 'Categories', path: 'categories', fields: [{ key: 'name', label: 'Name' }, { key: 'parentType', label: 'Type', options: ['RESIDENTIAL', 'COMMERCIAL', 'PLOT'] }], title: (r) => `${r.name} (${r.parentType})` },
   { id: 'amenities', label: 'Amenities', path: 'amenities', fields: [{ key: 'name', label: 'Name' }, { key: 'category', label: 'Group', options: ['GENERAL', 'SECURITY', 'LEISURE'] }], title: (r) => `${r.name} · ${r.category}` },
-  { id: 'developments', label: 'Developments', path: 'developments', fields: [{ key: 'name', label: 'Name' }], title: (r) => r.name },
+  { id: 'developments', label: 'Developments', path: 'developments', fields: [{ key: 'name', label: 'Name' }, { key: 'developerName', label: 'Developer (optional)' }, { key: 'description', label: 'Description (optional)', multiline: true }, { key: 'bannerImage', label: 'Banner image URL (optional)', help: 'https:// address or /uploads/ path' }], title: (r) => r.name },
 ];
 
 export default function MasterDataPage() {
@@ -78,7 +78,10 @@ export default function MasterDataPage() {
           {entity.fields.map((f) => (
             <div key={f.key}><label htmlFor={`m-${f.key}`} className="mb-1 block text-sm font-medium">{f.label}</label>
               {f.options ? <select id={`m-${f.key}`} className={inputClass} value={form[f.key] ?? ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })}><option value="">Select…</option>{f.options.map((o) => <option key={o} value={o}>{o}</option>)}</select>
-                : <input id={`m-${f.key}`} className={inputClass} value={form[f.key] ?? ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} />}
+                : f.multiline
+                  ? <textarea id={`m-${f.key}`} rows={4} className={inputClass} value={form[f.key] ?? ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} />
+                  : <input id={`m-${f.key}`} className={inputClass} value={form[f.key] ?? ''} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} aria-describedby={f.help ? `m-${f.key}-help` : undefined} />}
+              {f.help && <p id={`m-${f.key}-help`} className="mt-1 text-xs text-muted-foreground">{f.help}</p>}
             </div>
           ))}
           <div className="flex gap-2"><button type="submit" disabled={busy} className={btnDark}>{editing ? 'Save' : 'Add'}</button>{editing && <button type="button" className={btnGhost} onClick={reset}>Cancel</button>}</div>

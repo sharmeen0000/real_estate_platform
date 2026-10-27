@@ -24,3 +24,12 @@ Never send secrets in chat or commit them. Put real values only in the server `.
 | 13 | Decide on error monitoring (e.g. Sentry) | Not integrated; needs an account | Free–paid | Optional | n/a |
 | 14 | On the server, run the create-admin command yourself and choose your own password | The app has no default admin in production | Free | **Yes** | You can sign in; the demo password `DevPassword123!` is rejected |
 | 15 | Supply Privacy Policy and Terms text reviewed by a lawyer | Pages not built yet | Varies | Yes | Pages live and linked in footer |
+
+## Content and repository actions (added with content features and GitHub protection)
+
+| # | Action | Why | Cost | Before launch? | Verify |
+| --- | --- | --- | --- | --- | --- |
+| 16 | Sign in → **Site settings** and replace the seeded demo contact details (phone, email, address) with your real ones; add WhatsApp number, hours, social links | The seed contains fictional contact details that would otherwise appear in the footer and in search-engine business data | Free | **Yes** | Footer, contact page and page source show only your real details |
+| 17 | Write the About text; supply lawyer-reviewed Privacy policy and Terms text and paste them into Site settings | The pages and footer links only appear once text exists; do not publish unreviewed legal text | Varies | **Yes** | `/about`, `/privacy`, `/terms` show your text; footer links appear |
+| 18 | In GitHub: Settings → Code security → enable **Secret scanning** and **Push protection**; protect the `master` branch | Catches secrets pushed from machines without the local hooks | Free (public repos; private depends on plan) | Yes | Settings show both enabled |
+| 19 | On every machine that clones the repo run `npm install` (or `npm run setup:hooks`) | Activates the local secret-scanning hooks (see `docs/REPO_SECURITY.md`) | Free | Yes | `git config core.hooksPath` prints `.githooks` |

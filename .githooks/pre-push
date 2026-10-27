@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Last line of defence before anything leaves this machine: scans every commit that is about to be pushed
+# (including commits made with --no-verify, or before the hooks were installed).
+set -u
+ROOT="$(git rev-parse --show-toplevel)"
+# shellcheck source=lib/scan.sh
+source "$ROOT/.githooks/lib/scan.sh"
+
+ZERO="0000000000000000000000000000000000000000"
+echo "Scanning commits to be pushed for secrets..." >&2
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ "$local_sha" == "$ZERO" ]] && continue   # deleting a remote branch
+  if [[ "$remote_sha" == "$ZERO" ]]; then
+    commits="$(git rev-list "$local_sha" --not --remotes 2>/dev/null)"   # new branch: only commits not already on any remote
+  else
+    commits="$(git rev-list "$remote_sha..$local_sha" 2>/dev/null)"
+  fi
+  for c in $commits; do
+    while IFS= read -r -d '' f; do
+      scan_file "$f" git show "$c:$f" || true
+    done < <(git diff-tree --no-commit-id --name-only --diff-filter=ACMR -r -z "$c")
+    if [[ "$SCAN_FAILED" -ne 0 ]]; then echo "  (found in commit $(git rev-parse --short "$c"): $(git log -1 --format=%s "$c"))" >&2; fi
+  done
+done
+
+if [[ "$SCAN_FAILED" -ne 0 ]]; then
+  print_failure_help
+  echo "  This commit is already in your local history: remove the file and amend/rewrite BEFORE pushing, and rotate the secret if it was real." >&2
+  exit 1
+fi
+exit 0

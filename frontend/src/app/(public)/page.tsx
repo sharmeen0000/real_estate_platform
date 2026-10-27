@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { Search, ArrowRight, ShieldCheck, Handshake, MapPinned } from 'lucide-react';
 import { serverGet } from '@/lib/api';
+import { getSettings, socialLinks } from '@/lib/settings';
+import { SITE_URL } from '@/lib/site';
 import type { PropertyCardData, Lookups } from '@/lib/types';
 import { PropertyCard } from '@/components/site/property-card';
 import { Reveal } from '@/components/site/reveal';
@@ -13,27 +15,44 @@ interface Category { id: string; name: string; slug: string; propertyCount: numb
 interface Location { id: string; city: string; area: string; propertyCount: number }
 
 export default async function HomePage() {
-  const [featured, latest, categories, locations] = await Promise.all([
+  const [featured, latest, categories, locations, settings] = await Promise.all([
     serverGet<PropertyCardData[]>('/public/properties/featured'),
     serverGet<PropertyCardData[]>('/public/properties', { limit: '6' }),
     serverGet<Category[]>('/public/categories'),
     serverGet<Location[]>('/public/locations'),
+    getSettings(),
   ]);
+  // Admin-managed headline: "plain part | gold part". Falls back to the built-in text when not set.
+  const [headPlain, headGold] = (settings.hero_title || 'Find the place you will | call home.').split('|').map((p) => p.trim());
+  const heroSubtitle = settings.hero_subtitle || 'Houses, apartments, plots and commercial spaces, verified by a team that stays with you from first viewing to handover.';
+  const socials = socialLinks(settings);
+  // Business structured data is built ONLY from facts the owner entered; nothing is invented
+  const orgJsonLd = settings.contact_phone || settings.contact_email || settings.office_address ? {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateAgent',
+    name: settings.site_name || 'ApnaProperty',
+    url: SITE_URL,
+    ...(settings.contact_phone ? { telephone: settings.contact_phone } : {}),
+    ...(settings.contact_email ? { email: settings.contact_email } : {}),
+    ...(settings.office_address ? { address: { '@type': 'PostalAddress', streetAddress: settings.office_address.replace(/\s+/g, ' '), addressCountry: 'PK' } } : {}),
+    ...(socials.length ? { sameAs: socials.map((s) => s.url) } : {}),
+  } : null;
   const apiDown = !featured && !latest;
   const listings = featured?.data.length ? featured.data : latest?.data ?? [];
   const cities = [...new Set((locations?.data ?? []).filter((l) => l.propertyCount > 0).map((l) => l.city))];
 
   return (
     <>
+      {orgJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, '\\u003c') }} />}
       <section className="relative overflow-hidden bg-apex-obsidian text-white">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(197,160,89,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(16,185,129,0.10),transparent_50%)]" />
         <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-20 sm:px-6 md:pt-32 lg:px-8">
           <div className="hero-rise">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-apex-gold">Premium real estate · Pakistan</p>
             <h1 className="mt-5 max-w-3xl font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl md:text-7xl">
-              Find the place you will <span className="text-apex-gold">call home.</span>
+              {headPlain}{headGold && <> <span className="text-apex-gold">{headGold}</span></>}
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">Houses, apartments, plots and commercial spaces, verified by a team that stays with you from first viewing to handover.</p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">{heroSubtitle}</p>
           </div>
           <div className="hero-rise" style={{ animationDelay: '0.12s' }}>
             <form action="/properties" method="get" role="search" aria-label="Search properties" className="mt-10 grid gap-3 rounded-2xl bg-white p-4 text-foreground shadow-2xl sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">

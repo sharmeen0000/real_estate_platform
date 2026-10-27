@@ -80,3 +80,74 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# ==============================================================================
+# Additional protection against leaking secrets and business data (see docs/REPO_SECURITY.md)
+# ==============================================================================
+
+# Any other env-style file (production.env, staging.env, ...). Only *.example templates may be committed.
+*.env
+!.env.example
+!.env.*.example
+!deploy/.env.production.example
+
+# Database dumps and backups: plain .sql is blocked everywhere EXCEPT reviewed migrations
+*.sql
+!database/prisma/migrations/**/*.sql
+!docs/proposed-migrations/*.sql
+backups/
+backup/
+dumps/
+*-backup*.sql
+*.sql.bz2
+*.sql.zst
+*.sqlite3
+*.mdb
+
+# SSH / signing / deploy keys and certificates
+id_rsa*
+id_dsa*
+id_ecdsa*
+id_ed25519*
+*.ppk
+*.jks
+*.keystore
+.ssh/
+.htpasswd
+*.gpg
+*.asc
+
+# Package-manager config that can carry registry tokens
+.npmrc
+.yarnrc.yml
+!.npmrc.example
+
+# Cloud / service credentials
+*serviceaccount*.json
+*service-account*.json
+*-credentials*.json
+.aws/
+.gcloud/
+.azure/
+.vercel/
+.netlify/
+
+# Business data exports: leads, customers, owners (personal information)
+exports/
+data-import/
+private/
+*.csv
+*.xlsx
+*.xls
+
+# Local AI-assistant settings (can contain permissions, paths or tokens)
+.claude/settings.local.json
+.claude/*.local.*
+
+# Uploaded or generated property media anywhere in the repo (images belong in storage, not git)
+frontend/public/uploads/
+
+# Process-manager and server runtime artifacts
+.pm2/
+pm2.log
+*.pid

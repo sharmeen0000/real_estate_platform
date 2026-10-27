@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { PublicationStatus } from '@prisma/client';
 
 // Only site-relative upload paths or https URLs are accepted for images (blocks javascript:/data: URLs)
-const imageRef = z
+export const imageRef = z
   .string()
   .trim()
   .max(500)
