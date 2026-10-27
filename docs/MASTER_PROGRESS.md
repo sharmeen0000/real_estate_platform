@@ -17,7 +17,8 @@ Legend: ✅ verified · 🟡 built, typechecks/builds, **not yet exercised end-t
 | Email (new lead, appointment updates) | 🟡 | services/mailer.service.ts | Dev mode logs only, never sends; production needs SMTP_* env |
 | Automated tests (37 unit + API, DB-free) | ✅ | backend/src/__tests__ | npm test --workspace=backend: 37 pass / 0 fail |
 | Blog (admin editor, public /blog + /blog/[slug], Article + Breadcrumb JSON-LD, sitemap) | ✅ | migration 20261027120000_add_blog_posts, controllers/blog.controller.ts, app/(public)/blog, app/admin/(panel)/blog | Live-tested: agent 403, unsafe cover URL rejected, draft 404, publish → public 200, <script> in body rendered as escaped text, unpublish → 404, article in sitemap |
-| CMS editing, About/Privacy/Terms, developments pages, Playwright E2E, Lighthouse, deployment scripts | ⬜ | | |
+| Playwright E2E (43 tests: 17-step golden loop + resilience, security, mobile) | ✅ | frontend/e2e/*, playwright.config.ts | `npm run test:e2e`: 43 passed (1.3 min) against real stack; found and fixed 5 product bugs (see VERIFICATION.md) |
+| CMS editing, About/Privacy/Terms, developments pages, Lighthouse, deployment scripts | ⬜ | | |
 
 ## Decision log
 - Kept Express/Prisma/MySQL; added routes under `/api/v1/admin` using existing controller conventions.

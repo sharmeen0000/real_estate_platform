@@ -123,7 +123,8 @@ export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Pr
 
 export const api = {
   get: <T>(path: string, query?: RequestOptions['query'], auth = false) => apiRequest<T>(path, { query, auth }),
-  post: <T>(path: string, body?: unknown, auth = false) => apiRequest<T>(path, { method: 'POST', body, auth }),
+  // Admin endpoints always carry the access token; public/auth endpoints never do unless asked
+  post: <T>(path: string, body?: unknown, auth: boolean = path.startsWith('/admin')) => apiRequest<T>(path, { method: 'POST', body, auth }),
   put: <T>(path: string, body?: unknown) => apiRequest<T>(path, { method: 'PUT', body, auth: true }),
   patch: <T>(path: string, body?: unknown) => apiRequest<T>(path, { method: 'PATCH', body, auth: true }),
   del: <T>(path: string) => apiRequest<T>(path, { method: 'DELETE', auth: true }),
@@ -131,11 +132,15 @@ export const api = {
 };
 
 /** Server-side fetch for public pages (no cookies, short revalidation so admin changes appear quickly). */
-export async function serverGet<T>(path: string, query?: Record<string, string | undefined>): Promise<ApiEnvelope<T> | null> {
+/**
+ * `fresh` bypasses Next's data cache. Detail pages MUST use it: Next only caches 200 responses, so once a
+ * listing is archived/unpublished (API returns 404) a cached 200 would otherwise be served indefinitely.
+ */
+export async function serverGet<T>(path: string, query?: Record<string, string | undefined>, opts: { fresh?: boolean } = {}): Promise<ApiEnvelope<T> | null> {
   const url = new URL(`${API_URL}${path}`);
   Object.entries(query ?? {}).forEach(([k, v]) => v && url.searchParams.set(k, v));
   try {
-    const res = await fetch(url.toString(), { next: { revalidate: 30 } });
+    const res = await fetch(url.toString(), opts.fresh ? { cache: 'no-store' } : { next: { revalidate: 30 } });
     if (!res.ok) return null;
     return (await res.json()) as ApiEnvelope<T>;
   } catch {

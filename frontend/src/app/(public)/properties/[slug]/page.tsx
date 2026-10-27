@@ -14,7 +14,7 @@ type Params = Promise<{ slug: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const res = await serverGet<PropertyDetail>(`/public/properties/${slug}`);
+  const res = await serverGet<PropertyDetail>(`/public/properties/${slug}`, undefined, { fresh: true });
   if (!res) return { title: 'Property not found | ApnaProperty', robots: { index: false } };
   const p = res.data;
   const image = mediaUrl(p.images[0]?.originalUrl);
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function PropertyPage({ params }: { params: Params }) {
   const { slug } = await params;
-  const res = await serverGet<PropertyDetail>(`/public/properties/${slug}`);
+  const res = await serverGet<PropertyDetail>(`/public/properties/${slug}`, undefined, { fresh: true });
   if (!res) notFound();
   const p = res.data;
   const related = await serverGet<PropertyCardData[]>('/public/properties', { purpose: p.purpose, city: p.location.city, limit: '4' });

@@ -118,6 +118,10 @@ export function PropertyForm({ propertyId }: { propertyId?: string }) {
         action={current && (
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge value={current.publicationStatus} />
+            <label htmlFor="availability" className="sr-only">Availability</label>
+            <select id="availability" className={`${inputClass} !w-auto`} value={current.availabilityStatus} onChange={(e) => setStatus({ availabilityStatus: e.target.value }, 'Availability updated')}>
+              {['AVAILABLE', 'UNDER_OFFER', 'RESERVED', 'SOLD', 'RENTED'].map((s) => <option key={s} value={s}>{s.replace('_', ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase())}</option>)}
+            </select>
             {isAdmin && current.publicationStatus !== 'PUBLISHED' && <button type="button" className={btnPrimary} onClick={() => setStatus({ publicationStatus: 'PUBLISHED' }, 'Property published')}>Publish</button>}
             {isAdmin && current.publicationStatus === 'PUBLISHED' && <button type="button" className={btnGhost} onClick={() => setStatus({ publicationStatus: 'DRAFT' }, 'Property unpublished')}>Unpublish</button>}
             {isAdmin && current.publicationStatus !== 'ARCHIVED' && <button type="button" className={btnGhost} onClick={() => confirm('Archive this property? It will be removed from the website.') && setStatus({ publicationStatus: 'ARCHIVED' }, 'Property archived')}>Archive</button>}

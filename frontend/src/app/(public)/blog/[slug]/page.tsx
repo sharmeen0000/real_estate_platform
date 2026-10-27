@@ -14,7 +14,7 @@ const describe = (p: BlogPostPublic): string => (p.metaDescription || p.excerpt 
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params;
-  const res = await serverGet<BlogPostPublic>(`/public/blog/${slug}`);
+  const res = await serverGet<BlogPostPublic>(`/public/blog/${slug}`, undefined, { fresh: true });
   if (!res) return { title: 'Article not found | ApnaProperty', robots: { index: false } };
   const p = res.data;
   const image = mediaUrl(p.coverImage);
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ArticlePage({ params }: { params: Params }) {
   const { slug } = await params;
-  const res = await serverGet<BlogPostPublic>(`/public/blog/${slug}`);
+  const res = await serverGet<BlogPostPublic>(`/public/blog/${slug}`, undefined, { fresh: true });
   if (!res) notFound();
   const p = res.data;
   const image = mediaUrl(p.coverImage);

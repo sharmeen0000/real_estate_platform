@@ -28,7 +28,8 @@ app.use(
     origin: allowedOrigins,
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    // X-Test-Client-IP lets automated browser tests use isolated rate-limit buckets; never accepted in production
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', ...(env.NODE_ENV !== 'production' ? ['X-Test-Client-IP'] : [])],
   })
 );
 

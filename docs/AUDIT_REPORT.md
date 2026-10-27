@@ -14,7 +14,7 @@ Audit date: 2026-10-27. Branch: `feature/phase2`. Confirmed project: ApnaPropert
 | Docker daemon | Was not running at audit start; app/DB could not be exercised. |
 
 ## Gaps still open (not built)
-FAQ and CMS editing, developments public pages, city landing pages, About/Privacy/Terms pages, analytics date filters, Playwright E2E, CSRF token for cookie endpoints (mitigated today by `SameSite=Lax` + JSON-only + CORS allow-list), automated tests, Lighthouse measurements, deployment scripts. Blog and CMS likely need a schema migration (requires approval).
+FAQ and CMS editing, developments public pages, city landing pages, About/Privacy/Terms pages, analytics date filters, CSRF token for cookie endpoints (mitigated today by `SameSite=Lax` + JSON-only + CORS allow-list), Lighthouse measurements, deployment scripts. Blog and CMS likely need a schema migration (requires approval).
 
 ## Known issues / risks
 - `.env` is gitignored (good). Dev JWT secrets in `.env.example` must be replaced in production.
