@@ -5,6 +5,7 @@ import { BedDouble, Bath, Maximize, MapPin, Phone, Check } from 'lucide-react';
 import { serverGet, mediaUrl } from '@/lib/api';
 import type { PropertyDetail, PropertyCardData } from '@/lib/types';
 import { formatArea, formatPrice, humanize } from '@/lib/format';
+import { SITE_URL } from '@/lib/site';
 import { Gallery } from '@/components/site/gallery';
 import { LeadForm } from '@/components/site/lead-forms';
 import { PropertyCard } from '@/components/site/property-card';
@@ -34,8 +35,32 @@ export default async function PropertyPage({ params }: { params: Params }) {
   const relatedItems = (related?.data ?? []).filter((r) => r.id !== p.id).slice(0, 3);
   const unavailable = p.availabilityStatus !== 'AVAILABLE';
 
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'RealEstateListing',
+      name: p.title,
+      url: `${SITE_URL}/properties/${p.slug}`,
+      description: p.description.slice(0, 300),
+      image: p.images.map((i) => mediaUrl(i.originalUrl)).filter(Boolean),
+      datePosted: p.createdAt,
+      offers: { '@type': 'Offer', price: Number(p.price), priceCurrency: 'PKR', availability: unavailable ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' },
+      about: { '@type': 'Place', address: { '@type': 'PostalAddress', streetAddress: p.address, addressLocality: p.location.city, addressCountry: 'PK' } },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+        { '@type': 'ListItem', position: 2, name: 'Properties', item: `${SITE_URL}/properties` },
+        { '@type': 'ListItem', position: 3, name: p.title },
+      ],
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground"><Link href="/" className="hover:underline">Home</Link> / <Link href="/properties" className="hover:underline">Properties</Link> / <span className="text-foreground">{p.title}</span></nav>
       <div className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-[1fr_380px]">
         <div>

@@ -3,21 +3,24 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Building2, LayoutDashboard, Home, Users, CalendarDays, LogOut, Menu, X, Bell, Loader2 } from 'lucide-react';
+import { Building2, LayoutDashboard, Home, Users, CalendarDays, LogOut, Menu, X, Bell, Loader2, Database, UserCog, Newspaper } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { api } from '@/lib/api';
 
-const NAV = [
+const NAV: { href: string; label: string; icon: typeof Home; exact?: boolean; adminOnly?: boolean }[] = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
   { href: '/admin/properties', label: 'Properties', icon: Home },
   { href: '/admin/leads', label: 'Leads', icon: Users },
   { href: '/admin/appointments', label: 'Appointments', icon: CalendarDays },
+  { href: '/admin/blog', label: 'Blog', icon: Newspaper, adminOnly: true },
+  { href: '/admin/master-data', label: 'Master data', icon: Database, adminOnly: true },
+  { href: '/admin/staff', label: 'Staff', icon: UserCog, adminOnly: true },
 ];
 
 interface Notifications { items: { id: string; title: string; message: string; actionUrl: string | null; isRead: boolean; createdAt: string }[]; unread: number }
 
 export default function PanelLayout({ children }: { children: React.ReactNode }) {
-  const { user, loading, logout } = useAuth();
+  const { user, loading, logout, isAdmin } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
@@ -56,7 +59,7 @@ export default function PanelLayout({ children }: { children: React.ReactNode })
         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-apex-gold text-apex-obsidian"><Building2 className="h-4 w-4" aria-hidden /></span>Apna<span className="text-apex-gold">Property</span>
       </Link>
       <ul className="flex-1 space-y-1 px-3">
-        {NAV.map(({ href, label, icon: Icon, exact }) => {
+        {NAV.filter((n) => !n.adminOnly || isAdmin).map(({ href, label, icon: Icon, exact }) => {
           const active = exact ? pathname === href : pathname.startsWith(href);
           return (
             <li key={href}>

@@ -17,6 +17,7 @@ export function SiteFooter() {
           <ul className="mt-4 space-y-2 text-sm">
             <li><Link className="hover:text-apex-gold" href="/properties?purpose=FOR_SALE">Properties for sale</Link></li>
             <li><Link className="hover:text-apex-gold" href="/properties?purpose=FOR_RENT">Properties for rent</Link></li>
+            <li><Link className="hover:text-apex-gold" href="/blog">Insights</Link></li>
             <li><Link className="hover:text-apex-gold" href="/contact">Contact us</Link></li>
           </ul>
         </nav>

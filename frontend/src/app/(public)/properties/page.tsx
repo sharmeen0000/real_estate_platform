@@ -5,13 +5,19 @@ import type { PropertyCardData } from '@/lib/types';
 import { PropertyCard } from '@/components/site/property-card';
 import { inputClass } from '@/components/site/lead-forms';
 
-export const metadata: Metadata = {
-  title: 'Properties for sale & rent | ApnaProperty',
-  description: 'Browse verified houses, apartments, plots and commercial properties for sale and rent across Pakistan.',
-  alternates: { canonical: '/properties' },
-};
-
 type SP = Record<string, string | undefined>;
+
+// Filtered/paginated URLs are not indexed to avoid duplicate listing pages in search results
+export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
+  const sp = await searchParams;
+  const filtered = Object.keys(sp).length > 0;
+  return {
+    title: 'Properties for sale & rent | ApnaProperty',
+    description: 'Browse verified houses, apartments, plots and commercial properties for sale and rent across Pakistan.',
+    alternates: { canonical: '/properties' },
+    robots: filtered ? { index: false, follow: true } : undefined,
+  };
+}
 interface Category { id: string; name: string; slug: string }
 interface Location { id: string; city: string; area: string; propertyCount: number }
 

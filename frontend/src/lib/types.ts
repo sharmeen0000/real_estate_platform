@@ -14,6 +14,7 @@ export interface PropertyCardData {
   address: string;
   isFeatured: boolean;
   thumbnail: string | null;
+  createdAt: string;
   location: { city: string; area: string; society: string | null; slug: string };
   category: { name: string; slug: string; parentType: string };
 }
@@ -93,4 +94,27 @@ export interface AppointmentRow {
   property: { id: string; title: string; slug: string } | null;
   lead: { id: string; fullName: string; phone: string; email: string } | null;
   agent: { id: string; fullName: string } | null;
+}
+
+export interface BlogCard {
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  coverImage: string | null;
+  category: string | null;
+  publishedAt: string | null;
+  author: { fullName: string } | null;
+}
+
+export interface BlogPostPublic extends BlogCard {
+  content: string;
+  metaTitle: string | null;
+  metaDescription: string | null;
+  updatedAt: string;
+}
+
+export interface AdminBlogPost extends BlogPostPublic {
+  id: string;
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+  createdAt: string;
 }

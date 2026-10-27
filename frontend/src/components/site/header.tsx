@@ -9,6 +9,7 @@ const NAV = [
   { href: '/properties?purpose=FOR_SALE', label: 'Buy' },
   { href: '/properties?purpose=FOR_RENT', label: 'Rent' },
   { href: '/properties', label: 'All Properties' },
+  { href: '/blog', label: 'Insights' },
   { href: '/contact', label: 'Contact' },
 ];
 
