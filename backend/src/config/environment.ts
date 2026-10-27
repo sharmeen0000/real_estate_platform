@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import path from 'path';
 import { z } from 'zod';
+import { productionProblems } from './production-checks';
 
 // Load environment variables from project root .env first, then fallback to local
 dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
@@ -29,3 +30,10 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+// Refuse to boot in production with insecure or development configuration
+const problems = productionProblems(env);
+if (problems.length > 0) {
+  console.error(`❌ Unsafe production configuration:\n - ${problems.join('\n - ')}`);
+  process.exit(1);
+}

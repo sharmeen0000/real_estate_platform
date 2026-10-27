@@ -1,0 +1,7 @@
+# Install as the app user:  crontab deploy/cron/apnaproperty.cron
+# (edit MAILTO to receive failure output; mail must be configured on the server, otherwise check the log file)
+MAILTO=""
+# Daily database backup at 02:30 (+ weekly uploads archive on Sundays)
+30 2 * * * cd /var/www/apnaproperty && bash deploy/scripts/backup-db.sh daily >> /var/log/apnaproperty/backup.log 2>&1
+# Health check every 5 minutes; logs only failures
+*/5 * * * * cd /var/www/apnaproperty && bash deploy/scripts/healthcheck.sh >> /var/log/apnaproperty/health.log 2>&1 || echo "$(date -Is) UNHEALTHY" >> /var/log/apnaproperty/health-failures.log

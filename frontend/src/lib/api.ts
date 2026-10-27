@@ -137,7 +137,8 @@ export const api = {
  * listing is archived/unpublished (API returns 404) a cached 200 would otherwise be served indefinitely.
  */
 export async function serverGet<T>(path: string, query?: Record<string, string | undefined>, opts: { fresh?: boolean } = {}): Promise<ApiEnvelope<T> | null> {
-  const url = new URL(`${API_URL}${path}`);
+  // On the server, call the API over the internal address (e.g. http://127.0.0.1:5000/api/v1) when configured
+  const url = new URL(`${process.env.API_INTERNAL_URL || API_URL}${path}`);
   Object.entries(query ?? {}).forEach(([k, v]) => v && url.searchParams.set(k, v));
   try {
     const res = await fetch(url.toString(), opts.fresh ? { cache: 'no-store' } : { next: { revalidate: 30 } });

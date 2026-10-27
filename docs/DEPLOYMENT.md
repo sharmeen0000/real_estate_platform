@@ -1,318 +1,185 @@
-# Deployment & Production Operations Guide (DEPLOYMENT.md)
-## Production-Ready Real Estate & Lead Management Platform
+# Deployment & Operations Guide — Hostinger VPS
 
-**Document Version:** 1.0.0  
-**Target Environment:** Hostinger KVM VPS / Ubuntu 22.04 or 24.04 LTS Linux Server  
-**Supported Runtimes:** Node.js v20+ / v24+ (Node.js v24.14.0 verified), MySQL 8.0+, Nginx 1.18+  
+**Status:** prepared and reviewed locally. **Nothing has been deployed.** Scripts have been syntax-checked and the
+logic that could be tested locally (production config guard, origin check, backup integrity check, create-admin
+refusals, PM2 config loading) was tested. The server-side steps (apt, Nginx, certbot, PM2 startup, MySQL grants)
+have **not** been executed on a real VPS; do the first run on a fresh server you can wipe, and treat this guide as
+a checklist to verify rather than a guarantee.
 
----
+Docker is a **local development** convenience only (MySQL on port 3307). Production uses MySQL installed on the VPS.
 
-### 1. Environment Variables Configuration
+## 1. Architecture
 
-Create a secure `.env` file in the project root or configure these in the server environment:
-
-```ini
-# ==============================================================================
-# GLOBAL & SERVER CONFIGURATION
-# ==============================================================================
-NODE_ENV=production
-PORT=5000
-FRONTEND_PORT=3000
-FRONTEND_URL=https://yourdomain.com
-API_BASE_URL=https://yourdomain.com/api/v1
-
-# ==============================================================================
-# DATABASE (MySQL 8.0+)
-# ==============================================================================
-# Format: mysql://USER:PASSWORD@HOST:PORT/DATABASE
-DATABASE_URL="mysql://realestate_user:StrongPasswordHere123!@localhost:3306/realestate_db"
-
-# ==============================================================================
-# SECURITY & AUTHENTICATION
-# ==============================================================================
-# Generate with: openssl rand -base64 48
-JWT_SECRET="replace-with-ultra-secure-random-string-at-least-64-chars"
-JWT_EXPIRES_IN="15m"
-JWT_REFRESH_SECRET="replace-with-another-ultra-secure-random-string"
-JWT_REFRESH_EXPIRES_IN="7d"
-COOKIE_SECRET="replace-with-secure-cookie-signing-secret"
-
-# ==============================================================================
-# MEDIA STORAGE (Local vs Cloud Object Storage)
-# ==============================================================================
-STORAGE_DRIVER=local
-UPLOAD_DIR="./uploads"
-# Optional S3/Cloudflare R2/DigitalOcean Spaces:
-# STORAGE_DRIVER=s3
-# S3_BUCKET_NAME=apnaproperty-media
-# S3_REGION=us-east-1
-# S3_ACCESS_KEY_ID=
-# S3_SECRET_ACCESS_KEY=
-# S3_ENDPOINT=
-
-# ==============================================================================
-# EMAIL NOTIFICATIONS (SMTP Transporter)
-# ==============================================================================
-SMTP_HOST=smtp.hostinger.com
-SMTP_PORT=465
-SMTP_SECURE=true
-SMTP_USER=inquiries@yourdomain.com
-SMTP_PASS="YourEmailPasswordHere"
-EMAIL_FROM_NAME="ApnaProperty Inquiries"
-EMAIL_FROM_ADDRESS=inquiries@yourdomain.com
-ADMIN_NOTIFICATION_EMAIL=admin@yourdomain.com
-
-# ==============================================================================
-# RATE LIMITING & SECURITY LIMITS
-# ==============================================================================
-RATE_LIMIT_WINDOW_MS=900000 # 15 minutes
-RATE_LIMIT_MAX_REQUESTS=100
-LEAD_RATE_LIMIT_MAX=5
+```
+Internet ──443──> Nginx (TLS, rate limits, gzip, /uploads served from disk)
+                    ├── /            -> Next.js  127.0.0.1:3000   (PM2: apna-web)
+                    ├── /api/        -> Express  127.0.0.1:5000   (PM2: apna-api)
+                    └── /uploads/    -> /var/lib/apnaproperty/uploads (outside the release dir)
+                  MySQL 8 on 127.0.0.1:3306 (never exposed)
 ```
 
----
+One domain serves everything, so the refresh cookie (`Path=/api/v1/auth`, `HttpOnly`, `Secure`, `SameSite=Lax`) works
+without cross-site cookies. Files under `deploy/`:
 
-### 2. Local Development Setup
+| File | Purpose |
+| --- | --- |
+| `deploy/.env.production.example` | Production variables template (copy to `/var/www/apnaproperty/.env`, `chmod 600`) |
+| `deploy/ecosystem.config.cjs` | PM2 definitions for `apna-api` and `apna-web` |
+| `deploy/nginx/apnaproperty.conf` | Nginx site: HTTPS, rate limits, upload limits, caching |
+| `deploy/scripts/provision.sh` | One-time server prep (packages, firewall, dirs, log rotation) |
+| `deploy/scripts/deploy.sh` | Pull → backup (if migrations changed) → build → migrate → restart → health check → auto-rollback |
+| `deploy/scripts/backup-db.sh` / `restore-db.sh` | Backups with integrity check; restore into a scratch DB by default |
+| `deploy/scripts/healthcheck.sh` | Whole-stack check for cron/monitors |
+| `deploy/cron/apnaproperty.cron` | Daily backup + 5-minute health check |
 
-#### 2.1 Docker Compose for Local MySQL 8
-As approved in the project decisions, local development utilizes Docker Compose to run a standardized MySQL 8 instance with a persistent named volume:
+## 2. Before you start (owner actions — see `OWNER_ACTIONS.md`)
 
-```yaml
-# docker-compose.yml
-services:
-  mysql:
-    image: mysql:8.0
-    container_name: apexestates_mysql
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-apexestates_root_dev_secret}
-      MYSQL_DATABASE: ${DB_NAME:-realestate_db}
-      MYSQL_USER: ${DB_USER:-realestate_user}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-apexestates_dev_secret_pass}
-    ports:
-      - "${DB_PORT:-3307}:3306"
-    volumes:
-      - mysql_data:/var/lib/mysql
+Domain registered; DNS `A` record for `@` and `www` pointing at the VPS IP (allow up to a few hours to propagate);
+VPS on Ubuntu 22.04/24.04 with SSH key login; business email decided; real photos and listing data ready.
+The app is hard-wired to refuse unsafe production settings (see §4), so you cannot "just try it" with dev defaults.
 
-volumes:
-  mysql_data:
-```
-
-#### 2.2 Local Execution Steps
-```bash
-# 1. Clone repository
-git clone <repo-url>
-cd realestate
-
-# 2. Configure environment variables
-cp .env.example .env
-# Default DATABASE_URL="mysql://realestate_user:realestate_pass@localhost:3307/realestate_db"
-
-# 3. Start local MySQL 8 container with persistent volume
-docker compose up -d
-
-# 4. Install all dependencies across workspaces (Phase 02)
-npm install
-
-# 5. Run Prisma database migrations & seed initial catalog
-cd database
-npx prisma migrate dev --name init_schema
-npx prisma db seed
-cd ..
-
-# 6. Start development servers concurrently
-npm run dev
-# Express API runs on: http://localhost:5000
-# Next.js Frontend runs on: http://localhost:3000
-```
-
----
-
-### 3. Production Deployment on Hostinger VPS
-
-#### 3.1 Initial Server Provisioning (Ubuntu Linux)
-Connect via SSH to your Hostinger VPS and install Node.js, MySQL, and Nginx:
+## 3. Server preparation
 
 ```bash
-# Update packages
-sudo apt update && sudo apt upgrade -y
-
-# Install Node.js (via NodeSource v20 LTS or v22)
-curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-sudo apt install -y nodejs build-essential git nginx ufw
-
-# Verify Node & NPM versions
-node -v
-npm -v
-
-# Install PM2 Process Manager globally
-sudo npm install -g pm2
+ssh root@YOUR_VPS_IP
+git clone <your repo url> /var/www/apnaproperty   # or upload; use a deploy key, never your personal password
+sudo bash /var/www/apnaproperty/deploy/scripts/provision.sh
 ```
 
-#### 3.2 MySQL 8.0 Database Setup
-```bash
-# Install MySQL Server
-sudo apt install -y mysql-server
-sudo mysql_secure_installation
+`provision.sh` installs Node 22, Nginx, MySQL, certbot, PM2, ufw, fail2ban and automatic security updates; creates the
+`apna` user and directories; opens only SSH/80/443; binds MySQL to localhost; configures log rotation.
+Also harden SSH yourself: key-only login, `PermitRootLogin no` (after creating a sudo user), and keep a second session open while testing.
 
-# Create Database and Dedicated User
-sudo mysql -u root -p
-```
-Inside MySQL prompt:
+### Database
+
 ```sql
-CREATE DATABASE realestate_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER 'realestate_user'@'localhost' IDENTIFIED BY 'StrongPasswordHere123!';
-GRANT ALL PRIVILEGES ON realestate_db.* TO 'realestate_user'@'localhost';
-FLUSH PRIVILEGES;
-EXIT;
+-- sudo mysql
+CREATE DATABASE apnaproperty CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'apna_app'@'127.0.0.1' IDENTIFIED BY '<strong-random-password>';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES ON apnaproperty.* TO 'apna_app'@'127.0.0.1';
 ```
 
-#### 3.3 Application Deployment & Build
+(The app user needs DDL rights only because `prisma migrate deploy` creates/alters tables. It can only touch this database.)
+
+## 4. Configuration
+
 ```bash
-# Clone to /var/www/
-sudo mkdir -p /var/www/realestate
-sudo chown -R $USER:$USER /var/www/realestate
-cd /var/www/realestate
-git clone <repo-url> .
-
-# Install dependencies and build
-npm install
-npm run build
-
-# Apply production database migrations
-cd database
-npx prisma migrate deploy
-cd ..
+sudo -iu apna
+cd /var/www/apnaproperty
+cp deploy/.env.production.example .env && chmod 600 .env
+nano .env        # replace every CHANGE_ME
+openssl rand -base64 48   # run three times: JWT_SECRET, JWT_REFRESH_SECRET, COOKIE_SECRET (all different)
 ```
 
----
+At startup the API **exits with an explanation** if, in production: any secret is shorter than 32 characters, still a
+development default, or duplicated; `FRONTEND_URL` is not `https://`; or `DATABASE_URL` points at the local Docker dev
+database. `deploy.sh` additionally refuses a `:3307` database.
 
-### 4. Process Management with PM2 (`ecosystem.config.js`)
+`NEXT_PUBLIC_*` values are compiled into the frontend, so **changing the domain requires a rebuild** (`FORCE=1 bash deploy/scripts/deploy.sh`).
 
-Create `ecosystem.config.js` in the project root:
+## 5. First deployment
 
-```javascript
-module.exports = {
-  apps: [
-    {
-      name: 'realestate-backend',
-      script: './backend/dist/app.js',
-      instances: 2,
-      exec_mode: 'cluster',
-      env: {
-        NODE_ENV: 'production',
-        PORT: 5000,
-      },
-    },
-    {
-      name: 'realestate-frontend',
-      script: 'node_modules/next/dist/bin/next',
-      args: 'start ./frontend -p 3000',
-      instances: 2,
-      exec_mode: 'cluster',
-      env: {
-        NODE_ENV: 'production',
-        PORT: 3000,
-      },
-    },
-  ],
-};
-```
-
-Launch applications:
 ```bash
-pm2 start ecosystem.config.js
+# as the apna user in /var/www/apnaproperty
+FORCE=1 bash deploy/scripts/deploy.sh main      # installs, builds, applies ALL migrations to the empty DB, starts PM2
+pm2 startup systemd                              # run the command it prints (as root) so PM2 survives reboots
 pm2 save
-pm2 startup
+
+# First administrator. NEVER run `npm run db:seed` in production: it creates demo accounts with a known password.
+ADMIN_EMAIL=owner@yourdomain.pk ADMIN_NAME="Owner Name" npm run db:create-admin   # password is typed, hidden
 ```
 
----
+Then sign in at `https://yourdomain/admin/login` and add categories, locations, amenities (Master data), real
+properties with photos, and staff accounts. Nothing is pre-populated.
 
-### 5. Nginx Reverse Proxy & SSL Configuration
-
-Create `/etc/nginx/sites-available/realestate.conf`:
-
-```nginx
-server {
-    listen 80;
-    server_name yourdomain.com www.yourdomain.com;
-
-    # Gzip Compression
-    gzip on;
-    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript model/gltf-binary;
-
-    # Client upload size limit (for high-res property images)
-    client_max_body_size 25M;
-
-    # Express API Reverse Proxy
-    location /api/ {
-        proxy_pass http://localhost:5000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-        proxy_cache_bypass $http_upgrade;
-    }
-
-    # Static Media Uploads Direct Cache
-    location /uploads/ {
-        alias /var/www/realestate/backend/uploads/;
-        expires 30d;
-        add_header Cache-Control "public, no-transform";
-        try_files $uri =404;
-    }
-
-    # Next.js Frontend Server Reverse Proxy
-    location / {
-        proxy_pass http://localhost:3000;
-        proxy_http_version 1.1;
-        proxy_set_header Upgrade $http_upgrade;
-        proxy_set_header Connection 'upgrade';
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-Enable site and configure SSL via Let's Encrypt Certbot:
-```bash
-sudo ln -s /etc/nginx/sites-available/realestate.conf /etc/nginx/sites-enabled/
-sudo nginx -t
-sudo systemctl reload nginx
-
-# Install Certbot and enable HTTPS
-sudo apt install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
-```
-
----
-
-### 6. Automated Backup Strategy
-
-Create `/var/www/realestate/database/backup.sh`:
+### Nginx and HTTPS
 
 ```bash
-#!/bin/bash
-BACKUP_DIR="/var/backups/realestate_db"
-TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
-DB_NAME="realestate_db"
-DB_USER="realestate_user"
-DB_PASS="StrongPasswordHere123!"
-
-mkdir -p $BACKUP_DIR
-mysqldump -u $DB_USER -p$DB_PASS $DB_NAME | gzip > $BACKUP_DIR/${DB_NAME}_${TIMESTAMP}.sql.gz
-
-# Delete backups older than 14 days
-find $BACKUP_DIR -type f -name "*.sql.gz" -mtime +14 -delete
+sudo sed -i 's/CHANGE_ME_DOMAIN/yourdomain.pk/g' deploy/nginx/apnaproperty.conf
+sudo cp deploy/nginx/apnaproperty.conf /etc/nginx/sites-available/apnaproperty.conf
+sudo ln -s /etc/nginx/sites-available/apnaproperty.conf /etc/nginx/sites-enabled/
+sudo rm -f /etc/nginx/sites-enabled/default
+# Certificates must exist before the 443 blocks load: get them first with a temporary HTTP-only config, or:
+sudo certbot certonly --webroot -w /var/www/certbot -d yourdomain.pk -d www.yourdomain.pk
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
-Set executable and schedule via cron (`crontab -e`):
-```cron
-# Run daily database backup at 2:30 AM
-30 2 * * * /bin/bash /var/www/realestate/database/backup.sh > /dev/null 2>&1
+(If `nginx -t` fails because the certificate files do not exist yet, comment out the two `listen 443` server blocks,
+reload, run certbot, then restore them.) Certbot installs an automatic renewal timer; test it with `sudo certbot renew --dry-run`.
+
+## 6. Routine deploys and rollback
+
+```bash
+cd /var/www/apnaproperty && bash deploy/scripts/deploy.sh main
+```
+
+The script: records the current commit → `git pull --ff-only` → if migration files changed, **backs up the database
+first** → `npm ci`, `prisma generate`, builds API and web → `prisma migrate deploy` (pending migrations only; never
+reset, never `db push`) → `pm2 reload` → polls `/api/v1/health/ready` and the web root. If the health check fails it
+**checks out the previous commit, rebuilds and restarts**, then exits non-zero.
+
+Migration policy: migrations must be **additive and backward compatible** (new tables/nullable columns) so the previous
+code keeps working after an automatic code rollback. For a destructive change, use two releases (stop using the column,
+then drop it later) and take a manual backup first. Manual rollback of code to a known-good commit: `git checkout <commit>`, rebuild (`npm ci && npm run build`), then
+`pm2 reload deploy/ecosystem.config.cjs`. Restore the database from backup only if data was damaged, never merely to roll back code.
+
+## 7. Backups and restore
+
+`crontab deploy/cron/apnaproperty.cron` (as `apna`) schedules: a daily 02:30 `mysqldump` (single-transaction, gzip,
+`chmod 600`, rejected if the dump is incomplete), a weekly uploads archive, 14-day retention, and `pre-deploy`/`before-restore`
+backups taken automatically. **Backups on the same server do not protect you from losing the server.** Set `OFFSITE_CMD`
+in `.env` (for example an `rclone copy` to a storage bucket or a second machine) and test it.
+
+**Test the restore before you need it** (restores into a scratch database, production untouched):
+
+```bash
+bash deploy/scripts/restore-db.sh /var/backups/apnaproperty/db-daily-YYYYMMDD-HHMMSS.sql.gz
+```
+
+Replacing the live database requires `--into-production` plus typing the database name, and takes a safety backup first.
+Uploaded images are included in the weekly archive; restore with `tar -xzf` into `/var/lib/apnaproperty/`.
+
+## 8. Monitoring and operations
+
+- Health: `bash deploy/scripts/healthcheck.sh https://yourdomain.pk` (cron runs the local version every 5 minutes).
+- External uptime monitoring (free tiers exist, e.g. UptimeRobot) pointed at `https://yourdomain.pk/api/v1/health/ready` gives you alerts when the whole server is down.
+- Processes: `pm2 status`, `pm2 logs apna-api`, `pm2 monit`; restart policy and memory limits are in the ecosystem file. Logs: `/var/log/apnaproperty/` (rotated daily, 14 days) and `/var/log/nginx/`.
+- Error tracking (Sentry etc.) is **not** integrated; it needs an account and an owner decision.
+- Updates: `unattended-upgrades` applies security patches; reboot periodically (`pm2 startup` restores the apps).
+- Email: until `SMTP_HOST` is set, messages are only logged. Test with a real lead after configuring.
+
+## 9. Security checklist before launch
+
+- [ ] All `CHANGE_ME` values replaced; `.env` mode 600 and owned by `apna`; three different secrets
+- [ ] `ufw status` shows only OpenSSH + Nginx; `ss -ltnp` shows 3000/5000/3306 bound to 127.0.0.1
+- [ ] HTTPS valid, HTTP redirects, `curl -I https://yourdomain.pk` shows HSTS and security headers
+- [ ] Demo seed data **not** loaded; no account with the dev password exists (`DevPassword123!`)
+- [ ] First super admin created with a strong unique password; extra staff are agents unless they need admin rights
+- [ ] Login lockout works (6 quick wrong passwords → 429), public forms rate limited
+- [ ] Backup ran, **restore tested** in a scratch database, off-site copy confirmed
+- [ ] `npm audit --omit=dev` reviewed; Node/OS patched
+- [ ] Privacy policy and terms pages exist and were reviewed (not yet built — needs owner text)
+
+## 10. Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| API exits immediately | `pm2 logs apna-api --err` — usually the "Unsafe production configuration" list or a bad `DATABASE_URL` |
+| 502 from Nginx | `pm2 status`; the app is down or still starting; `bash deploy/scripts/healthcheck.sh` |
+| Login works but you are logged out on reload | `FRONTEND_URL`/domain mismatch, or the site is served over HTTP (the cookie is `Secure`) |
+| Every visitor gets 429 at once | `trust proxy` only activates when `NODE_ENV=production`; also confirm Nginx passes `X-Forwarded-For` |
+| Images missing after deploy | `UPLOAD_DIR` must be `/var/lib/apnaproperty/uploads` (outside the repo) and Nginx `alias` must match |
+| Image upload fails with 413 | Nginx `client_max_body_size` for the images location (set to 90m) |
+| Changed domain but links are old | `NEXT_PUBLIC_*` are build-time: redeploy with `FORCE=1` |
+
+## 11. Local development (unchanged)
+
+```bash
+docker compose up -d                 # MySQL 8 on host port 3307
+cp .env.example .env
+npm install
+npm run db:generate && npm run db:migrate:deploy
+npm run db:seed                      # DEV ONLY: demo data and demo users
+npm run dev
+npm run test:backend && npm run test:e2e
 ```

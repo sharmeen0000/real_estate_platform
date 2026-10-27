@@ -1,4 +1,4 @@
-import express, { Application, Request, Response } from 'express';
+import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -9,6 +9,10 @@ import { errorHandler } from './middleware/error.middleware';
 import { sendError } from './utils/api-response';
 
 const app: Application = express();
+
+// Behind Nginx the client IP arrives in X-Forwarded-For; without this every visitor shares one rate-limit bucket
+if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
+app.disable('x-powered-by');
 
 // 1. Security Headers
 app.use(
@@ -34,6 +38,17 @@ app.use(
 );
 
 
+// 2b. CSRF defence in depth: browsers always send Origin on cross-site state-changing requests.
+// A request carrying a foreign Origin is rejected before any cookie-authenticated handler runs.
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const origin = req.headers.origin;
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && origin && !allowedOrigins.includes(origin)) {
+    sendError(res, 'Origin not allowed', 403, 'FORBIDDEN_ORIGIN');
+    return;
+  }
+  next();
+});
+
 // 3. Body & Cookie Parsers
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
@@ -42,7 +57,8 @@ app.use(cookieParser(env.COOKIE_SECRET));
 
 // 4. Static Media Uploads Serving
 const uploadsPath = path.resolve(process.cwd(), env.UPLOAD_DIR);
-app.use('/uploads', express.static(uploadsPath));
+// Upload file names are random UUIDs and never change, so they can be cached aggressively
+app.use('/uploads', express.static(uploadsPath, { maxAge: '30d', immutable: true, fallthrough: true }));
 
 // 5. API V1 Routes
 app.use('/api/v1', rootRouter);

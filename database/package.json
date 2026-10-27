@@ -10,7 +10,8 @@
     "migrate:deploy": "prisma migrate deploy",
     "seed": "tsx seed/seed.ts",
     "studio": "prisma studio",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "create-admin": "tsx scripts/create-super-admin.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",
