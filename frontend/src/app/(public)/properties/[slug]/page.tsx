@@ -7,6 +7,7 @@ import type { PropertyDetail, PropertyCardData } from '@/lib/types';
 import { formatArea, formatPrice, humanize } from '@/lib/format';
 import { SITE_URL } from '@/lib/site';
 import { Gallery } from '@/components/site/gallery';
+import { ShareButton } from '@/components/site/share-button';
 import { LeadForm } from '@/components/site/lead-forms';
 import { PropertyCard } from '@/components/site/property-card';
 
@@ -34,6 +35,12 @@ export default async function PropertyPage({ params }: { params: Params }) {
   const related = await serverGet<PropertyCardData[]>('/public/properties', { purpose: p.purpose, city: p.location.city, limit: '4' });
   const relatedItems = (related?.data ?? []).filter((r) => r.id !== p.id).slice(0, 3);
   const unavailable = p.availabilityStatus !== 'AVAILABLE';
+  // Free OpenStreetMap link: exact pin when the listing has coordinates, otherwise a search for the address (no API key, no tracking script)
+  const lat = p.location.latitude;
+  const lng = p.location.longitude;
+  const mapUrl = lat && lng
+    ? `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`
+    : `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${p.address}, ${p.location.area}, ${p.location.city}, Pakistan`)}`;
 
   const jsonLd = [
     {
@@ -73,6 +80,12 @@ export default async function PropertyPage({ params }: { params: Params }) {
             </div>
             <h1 className="mt-4 font-display text-3xl font-bold md:text-4xl">{p.title}</h1>
             <p className="mt-2 flex items-center gap-1.5 text-muted-foreground"><MapPin className="h-4 w-4 text-apex-gold" aria-hidden />{p.address}, {p.location.area}, {p.location.city}</p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <a href={mapUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center gap-2 rounded-md border px-3 text-sm font-medium hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apex-gold">
+                <MapPin className="h-4 w-4" aria-hidden />View on map<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              <ShareButton title={p.title} />
+            </div>
             <p className="mt-5 font-display text-3xl font-bold text-apex-gold-dark">{formatPrice(p.price)}</p>
             <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-y py-5 text-sm">
               {p.bedrooms !== null && <li className="flex items-center gap-2"><BedDouble className="h-5 w-5 text-apex-gold" aria-hidden />{p.bedrooms} Bedrooms</li>}

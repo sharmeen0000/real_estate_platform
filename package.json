@@ -29,7 +29,10 @@
     "test:backend": "npm test --workspace=backend",
     "test:e2e": "npm run test:e2e --workspace=frontend",
     "db:create-admin": "npm run create-admin --workspace=database",
-    "db:migrate:deploy": "npm run migrate:deploy --workspace=database"
+    "db:migrate:deploy": "npm run migrate:deploy --workspace=database",
+    "db:status": "npm run migrate:status --workspace=database",
+    "db:studio": "npm run studio --workspace=database",
+    "db:cleanup-test": "npm run cleanup-test --workspace=database --"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

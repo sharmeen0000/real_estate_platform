@@ -3,7 +3,7 @@ import { Search, ArrowRight, ShieldCheck, Handshake, MapPinned } from 'lucide-re
 import { serverGet } from '@/lib/api';
 import { getSettings, socialLinks } from '@/lib/settings';
 import { SITE_URL } from '@/lib/site';
-import type { PropertyCardData, Lookups } from '@/lib/types';
+import type { PropertyCardData, DevelopmentCard, BlogCard } from '@/lib/types';
 import { PropertyCard } from '@/components/site/property-card';
 import { Reveal } from '@/components/site/reveal';
 import { LeadForm } from '@/components/site/lead-forms';
@@ -15,13 +15,26 @@ interface Category { id: string; name: string; slug: string; propertyCount: numb
 interface Location { id: string; city: string; area: string; propertyCount: number }
 
 export default async function HomePage() {
-  const [featured, latest, categories, locations, settings] = await Promise.all([
+  const [featured, latest, categories, locations, settings, developments, articles] = await Promise.all([
     serverGet<PropertyCardData[]>('/public/properties/featured'),
     serverGet<PropertyCardData[]>('/public/properties', { limit: '6' }),
     serverGet<Category[]>('/public/categories'),
     serverGet<Location[]>('/public/locations'),
     getSettings(),
+    serverGet<DevelopmentCard[]>('/public/developments'),
+    serverGet<BlogCard[]>('/public/blog', { limit: '3' }),
   ]);
+  // Cities that currently have published listings, with their counts (real data only)
+  const cityCounts = new Map<string, number>();
+  (locations?.data ?? []).forEach((l) => { if (l.propertyCount > 0) cityCounts.set(l.city, (cityCounts.get(l.city) ?? 0) + l.propertyCount); });
+  const cityCards = [...cityCounts.entries()].sort((a, b) => b[1] - a[1]);
+  const webSiteJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: settings.site_name || 'ApnaProperty',
+    url: SITE_URL,
+    potentialAction: { '@type': 'SearchAction', target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/properties?q={search_term_string}` }, 'query-input': 'required name=search_term_string' },
+  };
   // Admin-managed headline: "plain part | gold part". Falls back to the built-in text when not set.
   const [headPlain, headGold] = (settings.hero_title || 'Find the place you will | call home.').split('|').map((p) => p.trim());
   const heroSubtitle = settings.hero_subtitle || 'Houses, apartments, plots and commercial spaces, verified by a team that stays with you from first viewing to handover.';
@@ -43,6 +56,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd).replace(/</g, '\\u003c') }} />
       {orgJsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd).replace(/</g, '\\u003c') }} />}
       <section className="relative overflow-hidden bg-apex-obsidian text-white">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(197,160,89,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(16,185,129,0.10),transparent_50%)]" />
@@ -117,6 +131,64 @@ export default async function HomePage() {
               ))}
             </div>
           </div>
+        </section>
+      )}
+
+      {cityCards.length > 0 && (
+        <section className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8" aria-labelledby="cities-heading">
+          <Reveal><h2 id="cities-heading" className="font-display text-3xl font-bold md:text-4xl">Explore by city</h2></Reveal>
+          <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {cityCards.map(([city, count]) => (
+              <li key={city}>
+                <Link href={`/properties?city=${encodeURIComponent(city)}`} className="block rounded-xl border bg-card p-5 transition hover:-translate-y-0.5 hover:border-apex-gold hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apex-gold">
+                  <span className="block font-display text-lg font-semibold">{city}</span>
+                  <span className="mt-1 block text-sm text-muted-foreground">{count} propert{count === 1 ? 'y' : 'ies'}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {(developments?.data.length ?? 0) > 0 && (
+        <section className="bg-secondary/60 py-20" aria-labelledby="dev-heading">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 id="dev-heading" className="font-display text-3xl font-bold md:text-4xl">New developments</h2>
+              <Link href="/developments" className="inline-flex items-center gap-1.5 text-sm font-semibold text-apex-gold-dark hover:underline">All developments <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+            </div>
+            <ul className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+              {developments!.data.slice(0, 3).map((d) => (
+                <li key={d.slug}>
+                  <Link href={`/developments/${d.slug}`} className="block h-full rounded-2xl border bg-card p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apex-gold">
+                    <span className="block font-display text-xl font-semibold">{d.name}</span>
+                    {d.developerName && <span className="mt-1 block text-sm text-muted-foreground">by {d.developerName}</span>}
+                    <span className="mt-3 block text-sm font-medium text-apex-gold-dark">{d.propertyCount} propert{d.propertyCount === 1 ? 'y' : 'ies'} available</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      {(articles?.data.length ?? 0) > 0 && (
+        <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8" aria-labelledby="insights-heading">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="insights-heading" className="font-display text-3xl font-bold md:text-4xl">Latest insights</h2>
+            <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-semibold text-apex-gold-dark hover:underline">All articles <ArrowRight className="h-4 w-4" aria-hidden /></Link>
+          </div>
+          <ul className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {articles!.data.map((a) => (
+              <li key={a.slug}>
+                <Link href={`/blog/${a.slug}`} className="block h-full rounded-2xl border bg-card p-6 transition hover:-translate-y-0.5 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apex-gold">
+                  {a.category && <span className="block text-xs font-semibold uppercase tracking-wide text-apex-gold-dark">{a.category}</span>}
+                  <span className="mt-2 block font-display text-lg font-semibold">{a.title}</span>
+                  {a.excerpt && <span className="mt-2 block line-clamp-3 text-sm text-muted-foreground">{a.excerpt}</span>}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

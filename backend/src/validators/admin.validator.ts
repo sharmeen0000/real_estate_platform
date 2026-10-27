@@ -53,6 +53,11 @@ export const imageUpdateSchema = z.object({
   displayOrder: z.number().int().min(0).optional(),
 });
 
+// Dashboard range; omit for "all time"
+export const analyticsQuerySchema = z.object({
+  days: z.enum(['7', '30', '90', '365']).optional(),
+});
+
 export const leadListSchema = z.object({
   search: z.string().trim().optional(),
   status: z.nativeEnum(LeadStatus).optional(),

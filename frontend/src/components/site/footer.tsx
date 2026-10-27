@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Building2 } from 'lucide-react';
 import { getSettings, socialLinks, telHref } from '@/lib/settings';
+import { parseFaq } from '@/lib/faq';
 
 export async function SiteFooter() {
   const s = await getSettings();
@@ -42,6 +43,7 @@ export async function SiteFooter() {
         <nav aria-label="Legal and staff">
           <h2 className="text-sm font-semibold text-white">Information</h2>
           <ul className="mt-4 space-y-2 text-sm">
+            {parseFaq(s.faq_content).length > 0 && <li><Link className="hover:text-apex-gold" href="/faq">FAQ</Link></li>}
             {s.privacy_content && <li><Link className="hover:text-apex-gold" href="/privacy">Privacy policy</Link></li>}
             {s.terms_content && <li><Link className="hover:text-apex-gold" href="/terms">Terms &amp; conditions</Link></li>}
             <li><Link className="hover:text-apex-gold" href="/admin/login">Staff sign in</Link></li>

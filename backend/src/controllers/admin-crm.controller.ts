@@ -201,7 +201,13 @@ export const updateAppointment = async (req: Request, res: Response, next: NextF
 export const getOverview = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const admin = isAdminRole(req.user!.role);
-    const leadScope: Prisma.LeadWhereInput = admin ? {} : { assignedAgentId: req.user!.id };
+    // Optional date range (?days=7|30|90|365). Applies to lead and activity metrics; inventory is always current.
+    const days = Number((req.query as { days?: string }).days);
+    const since = Number.isFinite(days) && days > 0 && days <= 3650 ? new Date(Date.now() - days * 86_400_000) : null;
+    const leadScope: Prisma.LeadWhereInput = {
+      ...(admin ? {} : { assignedAgentId: req.user!.id }),
+      ...(since ? { createdAt: { gte: since } } : {}),
+    };
     const aptScope: Prisma.AppointmentWhereInput = admin ? {} : { agentId: req.user!.id };
     const propScope: Prisma.PropertyWhereInput = admin ? {} : { listingAgentId: req.user!.id };
     const startOfDay = new Date();
@@ -221,7 +227,7 @@ export const getOverview = async (req: Request, res: Response, next: NextFunctio
       prisma.appointment.count({ where: { ...aptScope, scheduledDateTime: { gte: new Date() }, status: { in: [AppointmentStatus.REQUESTED, AppointmentStatus.CONFIRMED, AppointmentStatus.RESCHEDULED] } } }),
       prisma.appointment.count({ where: { ...aptScope, status: AppointmentStatus.REQUESTED } }),
       prisma.lead.findMany({ where: leadScope, orderBy: { createdAt: 'desc' }, take: 6, select: leadSelect }),
-      prisma.leadActivity.findMany({ where: admin ? {} : { lead: { assignedAgentId: req.user!.id } }, orderBy: { createdAt: 'desc' }, take: 8, select: { id: true, activityType: true, notes: true, createdAt: true, lead: { select: { id: true, referenceCode: true, fullName: true } }, agent: { select: { fullName: true } } } }),
+      prisma.leadActivity.findMany({ where: { ...(admin ? {} : { lead: { assignedAgentId: req.user!.id } }), ...(since ? { createdAt: { gte: since } } : {}) }, orderBy: { createdAt: 'desc' }, take: 8, select: { id: true, activityType: true, notes: true, createdAt: true, lead: { select: { id: true, referenceCode: true, fullName: true } }, agent: { select: { fullName: true } } } }),
     ]);
 
     sendSuccess(res, {

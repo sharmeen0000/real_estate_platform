@@ -5,13 +5,15 @@
   "description": "Database schema, Prisma models, migrations, and seed scripts for ApnaProperty",
   "main": "dist/index.js",
   "scripts": {
-    "generate": "prisma generate",
-    "migrate": "prisma migrate dev",
-    "migrate:deploy": "prisma migrate deploy",
+    "generate": "node scripts/prisma-env.cjs generate",
+    "migrate": "node scripts/prisma-env.cjs migrate dev",
+    "migrate:deploy": "node scripts/prisma-env.cjs migrate deploy",
     "seed": "tsx seed/seed.ts",
-    "studio": "prisma studio",
+    "studio": "node scripts/prisma-env.cjs studio",
     "typecheck": "tsc --noEmit",
-    "create-admin": "tsx scripts/create-super-admin.ts"
+    "create-admin": "tsx scripts/create-super-admin.ts",
+    "migrate:status": "node scripts/prisma-env.cjs migrate status",
+    "cleanup-test": "tsx scripts/cleanup-test-data.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.4.1",

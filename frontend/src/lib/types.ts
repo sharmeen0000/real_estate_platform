@@ -19,7 +19,8 @@ export interface PropertyCardData {
   category: { name: string; slug: string; parentType: string };
 }
 
-export interface PropertyDetail extends Omit<PropertyCardData, 'thumbnail'> {
+export interface PropertyDetail extends Omit<PropertyCardData, 'thumbnail' | 'location'> {
+  location: PropertyCardData['location'] & { latitude: string | null; longitude: string | null };
   description: string;
   images: { id: string; originalUrl: string; mediumUrl: string | null; thumbnailUrl: string | null; isPrimary: boolean; caption: string | null }[];
   amenities: { id: string; name: string; slug: string; category: string }[];
@@ -57,7 +58,7 @@ export interface AdminProperty {
   amenityIds: string[];
   location: { city: string; area: string };
   category: { name: string };
-  images: { id: string; originalUrl: string; mediumUrl: string | null; thumbnailUrl: string | null; isPrimary: boolean; caption: string | null }[];
+  images: { id: string; originalUrl: string; mediumUrl: string | null; thumbnailUrl: string | null; isPrimary: boolean; caption: string | null; displayOrder: number }[];
   _count: { leads: number };
 }
 

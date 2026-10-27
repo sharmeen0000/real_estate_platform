@@ -3,6 +3,7 @@ import { serverGet } from '@/lib/api';
 import { SITE_URL } from '@/lib/site';
 import type { PropertyCardData, BlogCard, DevelopmentCard } from '@/lib/types';
 import { getSettings } from '@/lib/settings';
+import { parseFaq } from '@/lib/faq';
 
 export const revalidate = 3600;
 
@@ -33,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Text pages are listed only once the owner has actually published text (empty pages are noindex)
   const s = await getSettings();
   if (s.about_content) entries.push({ url: `${SITE_URL}/about`, changeFrequency: 'yearly', priority: 0.4 });
+  if (parseFaq(s.faq_content).length) entries.push({ url: SITE_URL + '/faq', changeFrequency: 'monthly', priority: 0.4 });
   if (s.privacy_content) entries.push({ url: `${SITE_URL}/privacy`, changeFrequency: 'yearly', priority: 0.2 });
   if (s.terms_content) entries.push({ url: `${SITE_URL}/terms`, changeFrequency: 'yearly', priority: 0.2 });
   return entries;

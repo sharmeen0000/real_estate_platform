@@ -8,7 +8,7 @@ test.describe('public site', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('call home');
     await expect(page.getByRole('heading', { name: 'Featured properties' })).toBeVisible();
-    await page.getByLabel('City').selectOption({ index: 1 });
+    await page.getByLabel('City', { exact: true }).selectOption({ index: 1 });
     await page.getByRole('button', { name: 'Search' }).click();
     await expect(page).toHaveURL(/\/properties\?.*city=/);
   });

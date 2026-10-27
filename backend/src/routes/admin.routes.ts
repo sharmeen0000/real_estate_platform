@@ -31,7 +31,7 @@ const upload = multer({
 });
 
 // Dashboard & lookups
-router.get('/analytics/overview', crm.getOverview);
+router.get('/analytics/overview', validateQuery(v.analyticsQuerySchema), crm.getOverview);
 router.get('/lookups', crm.getLookups);
 router.get('/notifications', crm.listNotifications);
 router.post('/notifications/read', crm.markNotificationsRead);

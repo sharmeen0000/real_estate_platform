@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Loader2, Star, Trash2, Upload } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Loader2, Star, Trash2, Upload } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import { useAuth } from '@/lib/auth-context';
 import type { AdminProperty, Lookups } from '@/lib/types';
@@ -46,6 +46,19 @@ export function PropertyForm({ propertyId }: { propertyId?: string }) {
   if (property.error) return <ErrorBox message={property.error} onRetry={property.reload} />;
   const L = lookups.data;
   const current = property.data;
+  const sortedImages = [...(current?.images ?? [])].sort((a, b) => a.displayOrder - b.displayOrder);
+  // Swap display order with the neighbour (two small PATCH calls)
+  const moveImage = (idx: number, dir: -1 | 1) => {
+    const a = sortedImages[idx];
+    const b = sortedImages[idx + dir];
+    if (!a || !b) return;
+    // identical order values (possible after deletions) would make a swap a no-op, so fall back to index-based values
+    const [orderA, orderB] = a.displayOrder === b.displayOrder ? [idx + dir, idx] : [b.displayOrder, a.displayOrder];
+    imageAction(() => Promise.all([
+      api.patch(`/admin/properties/${propertyId}/images/${a.id}`, { displayOrder: orderA }),
+      api.patch(`/admin/properties/${propertyId}/images/${b.id}`, { displayOrder: orderB }),
+    ]), 'Image order updated');
+  };
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const text = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => set(k, e.target.value as never);
@@ -166,12 +179,20 @@ export function PropertyForm({ propertyId }: { propertyId?: string }) {
               <label htmlFor="image-upload" className={`${btnGhost} mt-3 cursor-pointer`}>{uploading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Upload className="h-4 w-4" aria-hidden />}Upload images</label>
               <p className="mt-2 text-xs text-muted-foreground">JPEG, PNG or WebP, up to 8 MB each. Converted to WebP automatically.</p>
               <ul className="mt-4 grid grid-cols-2 gap-3">
-                {current?.images.map((img) => (
+                {sortedImages.map((img, idx) => (
                   <li key={img.id} className="overflow-hidden rounded-lg border">
                     <Media src={img.thumbnailUrl || img.originalUrl} alt={img.caption || 'Property image'} className="aspect-[4/3] w-full object-cover" />
                     <div className="flex items-center justify-between p-1.5">
                       <button type="button" aria-label={img.isPrimary ? 'Cover image' : 'Set as cover image'} aria-pressed={img.isPrimary} onClick={() => !img.isPrimary && imageAction(() => api.patch(`/admin/properties/${propertyId}/images/${img.id}`, { isPrimary: true }), 'Cover image updated')} className={`rounded p-1.5 ${img.isPrimary ? 'text-apex-gold' : 'text-muted-foreground hover:text-apex-gold'}`}><Star className={`h-4 w-4 ${img.isPrimary ? 'fill-current' : ''}`} /></button>
-                      <button type="button" aria-label="Remove image" onClick={() => confirm('Remove this image?') && imageAction(() => api.del(`/admin/properties/${propertyId}/images/${img.id}`), 'Image removed')} className="rounded p-1.5 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                      <span className="flex items-center">
+                        <button type="button" aria-label="Move image earlier" disabled={idx === 0} onClick={() => moveImage(idx, -1)} className="rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30"><ArrowLeft className="h-4 w-4" /></button>
+                        <button type="button" aria-label="Move image later" disabled={idx === sortedImages.length - 1} onClick={() => moveImage(idx, 1)} className="rounded p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-30"><ArrowRight className="h-4 w-4" /></button>
+                        <button type="button" aria-label="Remove image" onClick={() => confirm('Remove this image?') && imageAction(() => api.del(`/admin/properties/${propertyId}/images/${img.id}`), 'Image removed')} className="rounded p-1.5 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                      </span>
+                    </div>
+                    <div className="border-t p-1.5">
+                      <label htmlFor={`cap-${img.id}`} className="sr-only">Image description (alt text)</label>
+                      <input id={`cap-${img.id}`} defaultValue={img.caption ?? ''} maxLength={200} placeholder="Describe this photo (alt text)" className="w-full rounded border bg-background px-2 py-1 text-xs" onBlur={(e) => { const v = e.target.value.trim(); if (v !== (img.caption ?? '')) imageAction(() => api.patch(`/admin/properties/${propertyId}/images/${img.id}`, { caption: v || null }), 'Description saved'); }} />
                     </div>
                   </li>
                 ))}

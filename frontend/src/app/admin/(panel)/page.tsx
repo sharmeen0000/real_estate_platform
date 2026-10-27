@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { formatDateTime, humanize } from '@/lib/format';
@@ -25,14 +26,24 @@ function Stat({ label, value, hint }: { label: string; value: number | string; h
 }
 
 export default function DashboardPage() {
-  const { data, error, loading, reload } = useFetch(() => api.get<Overview>('/admin/analytics/overview', undefined, true).then((r) => r.data), []);
-  if (loading) return <Spinner />;
+  const [days, setDays] = useState('');
+  const { data, error, loading, reload } = useFetch(() => api.get<Overview>('/admin/analytics/overview', days ? { days } : undefined, true).then((r) => r.data), [days]);
+  if (loading && !data) return <Spinner />;
   if (error || !data) return <ErrorBox message={error || 'Could not load dashboard'} onRetry={reload} />;
   const max = Math.max(1, ...data.leads.byStatus.map((s) => s.count));
+  const rangeLabel = days ? `last ${days} days` : 'all time';
 
   return (
     <>
-      <PageHeader title="Dashboard" />
+      <PageHeader title="Dashboard" action={
+        <div>
+          <label htmlFor="range" className="sr-only">Date range for lead metrics</label>
+          <select id="range" value={days} onChange={(e) => setDays(e.target.value)} className="h-9 rounded-md border bg-background px-3 text-sm">
+            <option value="">All time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option>
+          </select>
+        </div>
+      } />
+      <p className="-mt-3 mb-4 text-xs text-muted-foreground" aria-live="polite">Lead and activity figures: {rangeLabel}. Property counts are always current.</p>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Total properties" value={data.inventory.totalProperties} hint={`${data.inventory.published} published · ${data.inventory.drafts} drafts`} />
         <Stat label="Total leads" value={data.leads.total} hint={`${data.leads.newToday} today · ${data.leads.new} new`} />

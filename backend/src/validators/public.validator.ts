@@ -50,6 +50,15 @@ export const propertyFilterSchema = z
         message: 'maxArea must be a valid non-negative number',
       }),
     areaUnit: z.nativeEnum(AreaUnit).optional(),
+    // Free-text keyword across title, address, reference code, city, area and society
+    q: z.string().trim().max(100).optional().transform((v) => (v ? v : undefined)),
+    featured: z.enum(['true']).optional(),
+    // Comma-separated amenity slugs; a property must have ALL of them
+    amenities: z
+      .string()
+      .optional()
+      .transform((v) => (v ? v.split(',').map((s) => s.trim()).filter(Boolean) : undefined))
+      .refine((v) => v === undefined || (v.length <= 10 && v.every((s) => /^[a-z0-9-]{1,60}$/.test(s))), { message: 'amenities must be up to 10 valid amenity slugs' }),
     sortBy: z.enum(['newest', 'price_asc', 'price_desc', 'area_desc']).default('newest'),
     page: z
       .string()

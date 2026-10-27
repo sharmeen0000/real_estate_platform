@@ -34,6 +34,7 @@ export const SETTINGS: SettingDef[] = [
   { key: 'x_url', label: 'X (Twitter) URL', group: 'Social', kind: 'url', max: 200 },
   { key: 'about_title', label: 'About page title', group: 'Pages', kind: 'text', max: 120 },
   { key: 'about_content', label: 'About page text', group: 'Pages', kind: 'long', max: 20000, help: 'Blank line = new paragraph; "## " heading; "- " bullet. Only publish facts about your business you can stand behind.' },
+  { key: 'faq_content', label: 'FAQ (questions and answers)', group: 'Pages', kind: 'long', max: 20000, help: 'Start each question with "## " on its own line; the answer is the text below it until the next question. The FAQ page and footer link appear only when this is filled in.' },
   { key: 'privacy_content', label: 'Privacy policy text', group: 'Pages', kind: 'long', max: 40000, help: 'Have this reviewed by a lawyer before publishing. The page and footer link appear only when this is filled in.' },
   { key: 'terms_content', label: 'Terms & conditions text', group: 'Pages', kind: 'long', max: 40000, help: 'Have this reviewed by a lawyer before publishing. The page and footer link appear only when this is filled in.' },
 ];

@@ -22,6 +22,9 @@ export const getProperties = async (req: Request, res: Response, next: NextFunct
       minArea,
       maxArea,
       areaUnit,
+      q,
+      featured,
+      amenities,
       sortBy,
       page,
       limit,
@@ -77,6 +80,25 @@ export const getProperties = async (req: Request, res: Response, next: NextFunct
 
     if (areaUnit) {
       where.areaUnit = areaUnit;
+    }
+
+    if (q) {
+      where.OR = [
+        { title: { contains: q } },
+        { address: { contains: q } },
+        { referenceCode: { contains: q } },
+        { location: { city: { contains: q } } },
+        { location: { area: { contains: q } } },
+        { location: { society: { contains: q } } },
+      ];
+    }
+
+    if (featured) {
+      where.isFeatured = true;
+    }
+
+    if (amenities && amenities.length > 0) {
+      where.AND = amenities.map((slug) => ({ amenities: { some: { amenity: { slug } } } }));
     }
 
     // Determine sorting criteria
