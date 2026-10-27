@@ -7,15 +7,12 @@ import { formatDate } from '@/lib/format';
 
 type SP = Record<string, string | undefined>;
 
-export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
-  const sp = await searchParams;
-  return {
-    title: 'Insights & guides | ApnaProperty',
-    description: 'Articles and guides on buying, renting and investing in property in Pakistan.',
-    alternates: { canonical: '/blog' },
-    robots: Object.keys(sp).length ? { index: false, follow: true } : undefined,
-  };
-}
+// Static metadata (kept in <head>); paginated/filtered URLs get X-Robots-Tag noindex from src/middleware.ts
+export const metadata: Metadata = {
+  title: 'Insights & guides | ApnaProperty',
+  description: 'Articles and guides on buying, renting and investing in property in Pakistan.',
+  alternates: { canonical: '/blog' },
+};
 
 export default async function BlogIndex({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;

@@ -10,6 +10,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Serve <title>/<meta> inside <head> for every client (not streamed into <body> for browsers):
+  // more reliable for social-link scrapers, SEO tools and Lighthouse. Cost is negligible here.
+  htmlLimitedBots: /.*/,
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

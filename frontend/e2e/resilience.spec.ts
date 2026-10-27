@@ -20,11 +20,27 @@ test.describe('public site', () => {
     await expect(page).toHaveURL(/\/properties$/);
   });
 
-  test('filtered listing URLs are noindex; the base listing is indexable', async ({ page }) => {
-    await page.goto('/properties?city=Lahore');
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    await page.goto('/properties');
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  test('filtered listing URLs are noindex; the base listing is indexable', async ({ request }) => {
+    for (const path of ['/properties?city=Lahore', '/properties?page=2', '/blog?page=2']) {
+      expect((await request.get(path)).headers()['x-robots-tag'], path).toContain('noindex');
+    }
+    for (const path of ['/properties', '/blog']) {
+      const res = await request.get(path);
+      expect(res.headers()['x-robots-tag'], path).toBeUndefined();
+      expect(await res.text(), path).not.toMatch(/<meta name="robots" content="noindex/);
+    }
+  });
+
+  test('listing pages keep title and description inside <head>', async ({ request }) => {
+    // Use a plain desktop-browser user agent: that is where metadata used to be streamed into <body>
+    const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
+    for (const path of ['/properties', '/blog', '/contact', '/properties/the-grand-clifton-penthouse']) {
+      const html = await (await request.get(path, { headers: { 'user-agent': BROWSER_UA } })).text();
+      const head = html.slice(0, html.indexOf('</head>'));
+      expect(head, path).toMatch(/<meta name="description"/);
+      expect(head, path).toMatch(/<title>/);
+      expect(head, path).toMatch(/<link rel="canonical"/);
+    }
   });
 
   test('unknown property slug shows the not-found page', async ({ page }) => {

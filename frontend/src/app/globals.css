@@ -26,7 +26,7 @@
     --accent: 38 56% 96%;
     --accent-foreground: 38 56% 25%;
 
-    --destructive: 0 84.2% 60.2%;
+    --destructive: 0 72% 45%; /* >= 5.5:1 against white for error text and badges */
     --destructive-foreground: 210 40% 98%;
 
     --border: 214.3 31.8% 91.4%;
@@ -66,6 +66,16 @@
     --input: 217 33% 18%;
     --ring: 38 56% 56%;
   }
+}
+
+/* Above-the-fold entrance: pure CSS so the content is in the first paint (no JS needed, better LCP) */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise { animation: hero-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise { animation: none; }
 }
 
 @layer base {

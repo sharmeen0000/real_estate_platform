@@ -58,7 +58,7 @@ const config: Config = {
           gold: {
             DEFAULT: '#C5A059',
             light: '#DFBA73',
-            dark: '#947336',
+            dark: '#7A5C28', // text-safe gold on light backgrounds (>= 6:1 on white)
           },
           alabaster: '#FAFAF9',
           emerald: '#10B981',

@@ -89,7 +89,7 @@ test('7. admin publishes the property', async () => {
 test('8. visitor finds the listing through the price filter', async () => {
   await visitor.goto(`/properties?minPrice=${PRICE}&maxPrice=${PRICE}`);
   await expect(visitor.getByText('1 property found')).toBeVisible();
-  await visitor.getByRole('link', { name: `View ${TITLE}` }).click();
+  await visitor.getByRole('link', { name: TITLE }).click();
   await visitor.waitForURL(`**/properties/${slug}`);
 });
 

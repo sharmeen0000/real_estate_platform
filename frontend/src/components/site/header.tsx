@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, m } from 'framer-motion';
 import { Building2, Menu, X, Phone } from 'lucide-react';
 
 const NAV = [
@@ -38,7 +38,7 @@ export function SiteHeader() {
       </div>
       <AnimatePresence>
         {open && (
-          <motion.nav id="mobile-nav" aria-label="Mobile" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden border-t border-white/10 md:hidden">
+          <m.nav id="mobile-nav" aria-label="Mobile" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden border-t border-white/10 md:hidden">
             <div className="flex flex-col px-4 py-3">
               {NAV.map((n) => (
                 <Link key={n.label} href={n.href} onClick={() => setOpen(false)} className="rounded-md px-2 py-3 text-base font-medium text-white/85 hover:bg-white/5 hover:text-apex-gold">
@@ -46,7 +46,7 @@ export function SiteHeader() {
                 </Link>
               ))}
             </div>
-          </motion.nav>
+          </m.nav>
         )}
       </AnimatePresence>
     </header>

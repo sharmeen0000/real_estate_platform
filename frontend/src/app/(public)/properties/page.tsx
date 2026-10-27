@@ -7,17 +7,13 @@ import { inputClass } from '@/components/site/lead-forms';
 
 type SP = Record<string, string | undefined>;
 
-// Filtered/paginated URLs are not indexed to avoid duplicate listing pages in search results
-export async function generateMetadata({ searchParams }: { searchParams: Promise<SP> }): Promise<Metadata> {
-  const sp = await searchParams;
-  const filtered = Object.keys(sp).length > 0;
-  return {
-    title: 'Properties for sale & rent | ApnaProperty',
-    description: 'Browse verified houses, apartments, plots and commercial properties for sale and rent across Pakistan.',
-    alternates: { canonical: '/properties' },
-    robots: filtered ? { index: false, follow: true } : undefined,
-  };
-}
+// Static metadata keeps the tags in <head>. Filtered/paginated URLs are kept out of search results by
+// an X-Robots-Tag header set in src/middleware.ts (avoids duplicate listing pages).
+export const metadata: Metadata = {
+  title: 'Properties for sale & rent | ApnaProperty',
+  description: 'Browse verified houses, apartments, plots and commercial properties for sale and rent across Pakistan.',
+  alternates: { canonical: '/properties' },
+};
 interface Category { id: string; name: string; slug: string }
 interface Location { id: string; city: string; area: string; propertyCount: number }
 
@@ -85,7 +81,7 @@ export default async function PropertiesPage({ searchParams }: { searchParams: P
       ) : (
         <>
           <p className="mt-8 text-sm text-muted-foreground" aria-live="polite">{meta?.total} propert{meta?.total === 1 ? 'y' : 'ies'} found</p>
-          <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">{result.data.map((p) => <PropertyCard key={p.id} property={p} />)}</div>
+          <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">{result.data.map((p) => <PropertyCard key={p.id} property={p} headingLevel={2} />)}</div>
           {meta && meta.totalPages > 1 && (
             <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-3">
               {meta.hasPrevPage && <Link href={pageHref(meta.page - 1)} className="rounded-md border px-4 py-2 text-sm hover:bg-accent">Previous</Link>}

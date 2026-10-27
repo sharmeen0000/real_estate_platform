@@ -28,14 +28,14 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-apex-obsidian text-white">
         <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(197,160,89,0.22),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(16,185,129,0.10),transparent_50%)]" />
         <div className="relative mx-auto max-w-7xl px-4 pb-24 pt-20 sm:px-6 md:pt-32 lg:px-8">
-          <Reveal>
+          <div className="hero-rise">
             <p className="text-sm font-semibold uppercase tracking-[0.2em] text-apex-gold">Premium real estate · Pakistan</p>
             <h1 className="mt-5 max-w-3xl font-display text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl md:text-7xl">
               Find the place you will <span className="text-apex-gold">call home.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">Houses, apartments, plots and commercial spaces, verified by a team that stays with you from first viewing to handover.</p>
-          </Reveal>
-          <Reveal delay={0.15}>
+          </div>
+          <div className="hero-rise" style={{ animationDelay: '0.12s' }}>
             <form action="/properties" method="get" role="search" aria-label="Search properties" className="mt-10 grid gap-3 rounded-2xl bg-white p-4 text-foreground shadow-2xl sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
               <div>
                 <label htmlFor="hero-purpose" className="mb-1 block text-xs font-medium text-muted-foreground">I want to</label>
@@ -62,7 +62,7 @@ export default async function HomePage() {
                 <Search className="h-4 w-4" aria-hidden /> Search
               </button>
             </form>
-          </Reveal>
+          </div>
         </div>
       </section>
 
