@@ -6,6 +6,10 @@ import { validateBody, validateQuery } from '../middleware/validate.middleware';
 import * as v from '../validators/admin.validator';
 import * as props from '../controllers/admin-property.controller';
 import * as crm from '../controllers/admin-crm.controller';
+import * as master from '../controllers/admin-master.controller';
+import * as mv from '../validators/master.validator';
+import * as blog from '../controllers/blog.controller';
+import * as bv from '../validators/blog.validator';
 import { AppError } from '../utils/api-response';
 
 const router = Router();
@@ -52,5 +56,31 @@ router.post('/leads/:id/activities', validateBody(v.leadActivitySchema), crm.add
 // Appointments
 router.get('/appointments', validateQuery(v.appointmentListSchema), crm.listAppointments);
 router.patch('/appointments/:id', validateBody(v.appointmentUpdateSchema), crm.updateAppointment);
+
+// Master data (administrators only; referenced records cannot be deleted)
+router.post('/locations', requireRole(ADMINS), validateBody(mv.locationSchema), master.createLocation);
+router.put('/locations/:id', requireRole(ADMINS), validateBody(mv.locationSchema.partial()), master.updateLocation);
+router.delete('/locations/:id', requireRole(ADMINS), master.deleteLocation);
+router.post('/categories', requireRole(ADMINS), validateBody(mv.categorySchema), master.createCategory);
+router.put('/categories/:id', requireRole(ADMINS), validateBody(mv.categorySchema.partial()), master.updateCategory);
+router.delete('/categories/:id', requireRole(ADMINS), master.deleteCategory);
+router.post('/amenities', requireRole(ADMINS), validateBody(mv.amenitySchema), master.createAmenity);
+router.put('/amenities/:id', requireRole(ADMINS), validateBody(mv.amenitySchema.partial()), master.updateAmenity);
+router.delete('/amenities/:id', requireRole(ADMINS), master.deleteAmenity);
+router.post('/developments', requireRole(ADMINS), validateBody(mv.developmentSchema), master.createDevelopment);
+router.put('/developments/:id', requireRole(ADMINS), validateBody(mv.developmentSchema.partial()), master.updateDevelopment);
+router.delete('/developments/:id', requireRole(ADMINS), master.deleteDevelopment);
+
+// Staff accounts (rank rules enforced in the controller)
+router.get('/users', requireRole(ADMINS), master.listUsers);
+router.post('/users', requireRole(ADMINS), validateBody(mv.userCreateSchema), master.createUser);
+router.patch('/users/:id', requireRole(ADMINS), validateBody(mv.userUpdateSchema), master.updateUser);
+
+// Blog / insights (administrators only)
+router.get('/blog', requireRole(ADMINS), validateQuery(bv.blogListSchema), blog.listPosts);
+router.post('/blog', requireRole(ADMINS), validateBody(bv.blogBodySchema), blog.createPost);
+router.get('/blog/:id', requireRole(ADMINS), blog.getPost);
+router.put('/blog/:id', requireRole(ADMINS), validateBody(bv.blogUpdateSchema), blog.updatePost);
+router.patch('/blog/:id/status', requireRole(ADMINS), validateBody(bv.blogStatusSchema), blog.setPostStatus);
 
 export const adminRoutes = router;

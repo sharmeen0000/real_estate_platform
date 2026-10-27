@@ -3,6 +3,7 @@ import { Prisma, Role, LeadStatus, ActivityType, AppointmentStatus, PublicationS
 import { prisma } from '../config/database';
 import { sendSuccess, AppError } from '../utils/api-response';
 import { notifyStaff } from '../services/notification.service';
+import { sendAppointmentUpdate } from '../services/mailer.service';
 
 const isAdminRole = (role: Role): boolean => role === Role.ADMIN || role === Role.SUPER_ADMIN;
 
@@ -186,6 +187,9 @@ export const updateAppointment = async (req: Request, res: Response, next: NextF
     if (existing.leadId) {
       await prisma.leadActivity.create({ data: { leadId: existing.leadId, agentId: req.user!.id, activityType: ActivityType.NOTE, notes: `Appointment ${updated.referenceCode} updated${nextStatus ? ` — ${nextStatus}` : ''}` } });
     }
+    if (updated.lead && updated.property && nextStatus && ['CONFIRMED', 'CANCELLED', 'RESCHEDULED'].includes(nextStatus)) {
+      sendAppointmentUpdate({ to: updated.lead.email, fullName: updated.lead.fullName, propertyTitle: updated.property.title, when: updated.scheduledDateTime, status: nextStatus, reference: updated.referenceCode });
+    }
     sendSuccess(res, updated, 'Appointment updated');
   } catch (err) {
     next(err);
@@ -268,4 +272,3 @@ export const markNotificationsRead = async (req: Request, res: Response, next: N
   }
 };
 
-void notifyStaff;

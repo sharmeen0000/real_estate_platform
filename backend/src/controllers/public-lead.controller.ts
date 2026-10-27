@@ -4,6 +4,7 @@ import { prisma } from '../config/database';
 import { sendSuccess, AppError } from '../utils/api-response';
 import { CreateLeadInput, CreateAppointmentInput } from '../validators/lead.validator';
 import { notifyStaff, makeReference } from '../services/notification.service';
+import { notifyAdminNewLead } from '../services/mailer.service';
 
 const resolveProperty = async (propertyId?: string) => {
   if (!propertyId) return null;
@@ -63,6 +64,7 @@ export const createLead = async (req: Request, res: Response, next: NextFunction
       return created;
     });
 
+    notifyAdminNewLead({ referenceCode: lead.referenceCode, fullName: body.fullName, phone: body.phone, email: body.email, message: body.message, propertyTitle: property?.title });
     sendSuccess(
       res,
       { referenceCode: lead.referenceCode, createdAt: lead.createdAt },

@@ -98,6 +98,7 @@ model User {
   auditLogs     AuditLog[]
   notifications Notification[]
   refreshTokens RefreshToken[]
+  blogPosts     BlogPost[]
 
   @@map("users")
 }
@@ -346,4 +347,23 @@ model RefreshToken {
   @@map("refresh_tokens")
 }
 
+model BlogPost {
+  id              String            @id @default(uuid())
+  slug            String            @unique
+  title           String
+  excerpt         String?           @db.VarChar(500)
+  content         String            @db.LongText
+  coverImage      String?
+  category        String?
+  authorId        String?
+  author          User?             @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  status          PublicationStatus @default(DRAFT)
+  metaTitle       String?
+  metaDescription String?           @db.VarChar(300)
+  publishedAt     DateTime?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
 
+  @@index([status, publishedAt])
+  @@map("blog_posts")
+}

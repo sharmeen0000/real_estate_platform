@@ -6,6 +6,8 @@ import { validateBody } from '../middleware/validate.middleware';
 import { createLeadSchema, createAppointmentSchema } from '../validators/lead.validator';
 import { leadRateLimiter } from '../middleware/rate-limit.middleware';
 import { createLead, createAppointment } from '../controllers/public-lead.controller';
+import { listPublicPosts, getPublicPost } from '../controllers/blog.controller';
+import { publicBlogListSchema } from '../validators/blog.validator';
 
 const router = Router();
 
@@ -32,6 +34,10 @@ router.get('/categories', publicController.getCategories);
 
 // Standard property amenities
 router.get('/amenities', publicController.getAmenities);
+
+// Published blog articles
+router.get('/blog', validateQuery(publicBlogListSchema), listPublicPosts);
+router.get('/blog/:slug', getPublicPost);
 
 // Lead capture & viewing requests (rate limited)
 router.post('/leads', leadRateLimiter, validateBody(createLeadSchema), createLead);
