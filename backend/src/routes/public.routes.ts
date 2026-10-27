@@ -2,6 +2,10 @@ import { Router } from 'express';
 import * as publicController from '../controllers/public.controller';
 import { validateQuery } from '../middleware/validate.middleware';
 import { propertyFilterSchema } from '../validators/public.validator';
+import { validateBody } from '../middleware/validate.middleware';
+import { createLeadSchema, createAppointmentSchema } from '../validators/lead.validator';
+import { leadRateLimiter } from '../middleware/rate-limit.middleware';
+import { createLead, createAppointment } from '../controllers/public-lead.controller';
 
 const router = Router();
 
@@ -28,5 +32,9 @@ router.get('/categories', publicController.getCategories);
 
 // Standard property amenities
 router.get('/amenities', publicController.getAmenities);
+
+// Lead capture & viewing requests (rate limited)
+router.post('/leads', leadRateLimiter, validateBody(createLeadSchema), createLead);
+router.post('/appointments', leadRateLimiter, validateBody(createAppointmentSchema), createAppointment);
 
 export const publicRoutes = router;
