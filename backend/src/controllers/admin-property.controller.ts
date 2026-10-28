@@ -1,15 +1,12 @@
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
-import { Prisma, PublicationStatus, Role } from '@prisma/client';
+import { Prisma, PublicationStatus } from '@prisma/client';
+import { slugify, isAdminRole } from '../utils/helpers';
 import { prisma } from '../config/database';
 import { sendSuccess, AppError } from '../utils/api-response';
 import { storePropertyImage, removeStoredFile } from '../services/storage.service';
 import { notifyStaff, makeReference } from '../services/notification.service';
 
-const slugify = (text: string): string =>
-  text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
-
-const isAdminRole = (role: Role): boolean => role === Role.ADMIN || role === Role.SUPER_ADMIN;
 
 const adminSelect = {
   id: true,

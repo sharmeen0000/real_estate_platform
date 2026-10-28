@@ -62,7 +62,7 @@ These exist only because of the seed. **Never create them on a real server.** Af
 | `npm run start --workspace=backend` / `npm run start --workspace=frontend` | run the production builds (build first) |
 | `npm run typecheck` | TypeScript check of all three packages |
 | `npm run test:backend` | 53 unit/API tests (no database needed) |
-| `npm run build:frontend` then `npm run test:e2e` | 83 browser tests in Chrome against the real stack (API + DB must be up; creates labelled "E2E" test data and cleans most of it) |
+| `npm run build:frontend` then `npm run test:e2e` | 110 browser tests in Chrome against the real stack (API + DB must be up; creates labelled "E2E" test data and cleans most of it) |
 | `docker compose up -d` / `docker compose down` | start / stop the database container |
 | `npm run db:status` | shows which migrations are applied (also prints the target database) |
 | `npm run db:migrate:deploy` | applies pending migrations (safe) |

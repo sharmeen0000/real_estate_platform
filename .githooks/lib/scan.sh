@@ -14,9 +14,11 @@ ALLOWED_NAMES='(^|/)\.env\.example$|(^|/)\.env\.[A-Za-z0-9_.-]*\.example$'
 # 2) Data-like files that may hold customer/owner personal data or database contents
 DATA_NAMES='\.(csv|xlsx|xls|mdb)$|(^|/)(exports|data-import|private|backups?|dumps)/'
 # 3) Plain .sql is only allowed as a reviewed migration
-SQL_ALLOWED='^(database/prisma/migrations/|docs/proposed-migrations/)'
+SQL_ALLOWED='^database/prisma/migrations/'
 # 4) Uploaded media must never be committed
 UPLOADS='(^|/)uploads/.+\.(webp|jpe?g|png|gif|avif|heic|pdf)$'
+# Private original artwork that is served by the site but must never be stored in the repository
+PRIVATE_ASSETS='(^|/)public/animations/'
 
 # Content signatures that are never legitimate in source (checked in every file except this tooling)
 STRONG='-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[baprs]-[A-Za-z0-9-]{10,}|sk_live_[A-Za-z0-9]{16,}|rk_live_[A-Za-z0-9]{16,}|AIza[0-9A-Za-z_-]{35}|eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{15,}\.[A-Za-z0-9_-]{10,}'
@@ -48,6 +50,7 @@ scan_name() {
   if [[ "$path" =~ $DATA_NAMES ]]; then _fail "$path  — data export/backup file (may contain personal data); keep it out of git"; return 1; fi
   if [[ "$path" =~ \.sql$ && ! "$path" =~ $SQL_ALLOWED ]]; then _fail "$path  — only reviewed migrations may be committed as .sql (database dumps are blocked)"; return 1; fi
   if [[ "$path" =~ $UPLOADS ]]; then _fail "$path  — uploaded media must not be committed"; return 1; fi
+  if [[ "$path" =~ $PRIVATE_ASSETS ]]; then _fail "$path  — private artwork (public/animations) must never be committed; it is kept out of git on purpose"; return 1; fi
   return 0
 }
 

@@ -222,7 +222,7 @@ All endpoints adhere to standardized REST conventions:
 - **Database Backup Strategy:**
   - Automated nightly logical dump via `mysqldump` with gzip compression.
   - Rotation retention: 7 daily backups, 4 weekly backups.
-  - Script provided in `database/backup.sh`.
+  - Scripts provided in `deploy/scripts/backup-db.sh` and `deploy/scripts/restore-db.sh` (see `docs/DEPLOYMENT.md`).
 
 ---
 

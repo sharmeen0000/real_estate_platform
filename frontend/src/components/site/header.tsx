@@ -24,7 +24,7 @@ export function SiteHeader() {
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-apex-gold text-apex-obsidian"><Building2 className="h-4 w-4" aria-hidden /></span>
           Apna<span className="text-apex-gold">Property</span>
         </Link>
-        <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-6 xl:gap-8 lg:flex">
           {NAV.map((n) => (
             <Link key={n.label} href={n.href} className="text-sm font-medium text-white/75 transition-colors hover:text-apex-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apex-gold">
               {n.label}
@@ -34,13 +34,13 @@ export function SiteHeader() {
             <Phone className="h-3.5 w-3.5" aria-hidden /> Request a Callback
           </Link>
         </nav>
-        <button type="button" className="rounded-md p-2 text-white md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apex-gold" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="rounded-md p-2 text-white lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-apex-gold" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-nav" onClick={() => setOpen((o) => !o)}>
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
       <AnimatePresence>
         {open && (
-          <m.nav id="mobile-nav" aria-label="Mobile" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden border-t border-white/10 md:hidden">
+          <m.nav id="mobile-nav" aria-label="Mobile" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }} className="overflow-hidden border-t border-white/10 lg:hidden">
             <div className="flex flex-col px-4 py-3">
               {NAV.map((n) => (
                 <Link key={n.label} href={n.href} onClick={() => setOpen(false)} className="rounded-md px-2 py-3 text-base font-medium text-white/85 hover:bg-white/5 hover:text-apex-gold">

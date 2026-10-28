@@ -94,7 +94,6 @@ Thumbs.db
 # Database dumps and backups: plain .sql is blocked everywhere EXCEPT reviewed migrations
 *.sql
 !database/prisma/migrations/**/*.sql
-!docs/proposed-migrations/*.sql
 backups/
 backup/
 dumps/
@@ -141,8 +140,7 @@ private/
 *.xls
 
 # Local AI-assistant settings (can contain permissions, paths or tokens)
-.claude/settings.local.json
-.claude/*.local.*
+.claude/
 
 # Uploaded or generated property media anywhere in the repo (images belong in storage, not git)
 frontend/public/uploads/
@@ -151,3 +149,7 @@ frontend/public/uploads/
 .pm2/
 pm2.log
 *.pid
+
+# PRIVATE original artwork (404 page animations). Served by the website but intentionally NOT stored in git.
+# Back these up yourself and upload them to the server separately (see docs/ANIMATION_ASSETS.md).
+frontend/public/animations/

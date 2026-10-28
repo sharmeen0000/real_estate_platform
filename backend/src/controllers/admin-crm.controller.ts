@@ -1,11 +1,11 @@
 import { Request, Response, NextFunction } from 'express';
-import { Prisma, Role, LeadStatus, ActivityType, AppointmentStatus, PublicationStatus, AvailabilityStatus } from '@prisma/client';
+import { isAdminRole } from '../utils/helpers';
+import { Prisma, LeadStatus, ActivityType, AppointmentStatus, PublicationStatus, AvailabilityStatus } from '@prisma/client';
 import { prisma } from '../config/database';
 import { sendSuccess, AppError } from '../utils/api-response';
 import { notifyStaff } from '../services/notification.service';
 import { sendAppointmentUpdate } from '../services/mailer.service';
 
-const isAdminRole = (role: Role): boolean => role === Role.ADMIN || role === Role.SUPER_ADMIN;
 
 const leadSelect = {
   id: true,

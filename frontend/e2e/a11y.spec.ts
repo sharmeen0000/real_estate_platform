@@ -12,7 +12,7 @@ async function audit(page: Page, label: string): Promise<void> {
   expect(summary, `${label} has accessibility violations:\n${summary.join('\n')}`).toEqual([]);
 }
 
-const PUBLIC = ['/', '/properties', '/properties/the-grand-clifton-penthouse', '/blog', '/contact', '/about', '/privacy', '/terms', '/developments', '/faq', '/properties?bathrooms=2', '/admin/login', '/properties?city=Lahore&minPrice=1'];
+const PUBLIC = ['/', '/properties', '/properties/the-grand-clifton-penthouse', '/blog', '/contact', '/about', '/privacy', '/terms', '/developments', '/faq', '/does-not-exist-a11y', '/properties/not-a-real-listing-a11y', '/properties?bathrooms=2', '/admin/login', '/properties?city=Lahore&minPrice=1'];
 
 test.describe('public pages', () => {
   for (const path of PUBLIC) {

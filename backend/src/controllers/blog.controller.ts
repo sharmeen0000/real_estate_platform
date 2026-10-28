@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import { Prisma, PublicationStatus } from '@prisma/client';
+import { slugify } from '../utils/helpers';
 import { prisma } from '../config/database';
 import { sendSuccess, AppError } from '../utils/api-response';
 
-const slugify = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 
 const normalise = (body: Record<string, unknown>) =>
   Object.fromEntries(Object.entries(body).map(([k, v]) => [k, typeof v === 'string' && v === '' ? null : v]));

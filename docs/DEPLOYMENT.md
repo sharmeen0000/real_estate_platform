@@ -92,6 +92,16 @@ ADMIN_EMAIL=owner@yourdomain.pk ADMIN_NAME="Owner Name" npm run db:create-admin 
 Then sign in at `https://yourdomain/admin/login` and add categories, locations, amenities (Master data), real
 properties with photos, and staff accounts. Nothing is pre-populated.
 
+### Private 404 animations (not in git)
+
+The 404-page artwork lives in `frontend/public/animations/`, which is git-ignored on purpose (see `ANIMATION_ASSETS.md`). Upload it once from your PC:
+
+```bash
+scp -r frontend/public/animations user@YOUR_SERVER:/var/www/apnaproperty/frontend/public/
+```
+
+Later deploys keep it. Without it the 404 pages still work and show a plain fallback.
+
 ### Nginx and HTTPS
 
 ```bash

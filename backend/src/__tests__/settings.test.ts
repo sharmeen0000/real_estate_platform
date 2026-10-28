@@ -49,3 +49,18 @@ test('development: banner image only https or /uploads/', () => {
   assert.equal(developmentSchema.safeParse({ name: 'Bahria Town', bannerImage: 'https://cdn.example.com/b.jpg' }).success, true);
   assert.equal(developmentSchema.safeParse({ name: 'Bahria Town', bannerImage: '/uploads/dev/b.webp' }).success, true);
 });
+
+import { slugify, isAdminRole } from '../utils/helpers';
+
+test('helpers: slugify makes URL-safe slugs (single shared implementation)', () => {
+  assert.equal(slugify('  8 Marla Corner Plot — DHA Phase 6!! '), '8-marla-corner-plot-dha-phase-6');
+  assert.equal(slugify('QA TEST Modern Villa'), 'qa-test-modern-villa');
+  assert.equal(slugify('a'.repeat(200)).length, 80);
+  assert.equal(slugify('###'), '');
+});
+
+test('helpers: isAdminRole', () => {
+  assert.equal(isAdminRole('SUPER_ADMIN' as never), true);
+  assert.equal(isAdminRole('ADMIN' as never), true);
+  assert.equal(isAdminRole('AGENT' as never), false);
+});

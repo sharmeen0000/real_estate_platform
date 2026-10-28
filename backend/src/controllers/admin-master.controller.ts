@@ -1,10 +1,10 @@
 import { Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import { Role } from '@prisma/client';
+import { slugify } from '../utils/helpers';
 import { prisma } from '../config/database';
 import { sendSuccess, AppError } from '../utils/api-response';
 
-const slugify = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
 
 const isPrismaError = (err: unknown, code: string): boolean =>
   typeof err === 'object' && err !== null && 'code' in err && (err as { code: string }).code === code;

@@ -19,6 +19,12 @@ set -a; . ./.env; set +a
 [[ "${NODE_ENV:-}" == "production" ]] || { echo "NODE_ENV must be production in .env" >&2; exit 1; }
 [[ "${DATABASE_URL:-}" != *":3307/"* ]] || { echo "Refusing: DATABASE_URL points at the local Docker dev database." >&2; exit 1; }
 
+# The 404-page artwork is private and deliberately NOT in git: it must be uploaded to the server once (see docs/ANIMATION_ASSETS.md).
+# `git pull` never touches it, so a normal deploy keeps it. Without it the pages still work (plain fallback) but look plain.
+if [[ ! -f frontend/public/animations/page-404.webm || ! -f frontend/public/animations/property-404-desktop.webm ]]; then
+  echo "WARNING: private 404 animations are not installed in frontend/public/animations/ (pages will use the plain fallback)." >&2
+fi
+
 PREV="$(git rev-parse HEAD)"
 echo "==> Current release: $PREV"
 

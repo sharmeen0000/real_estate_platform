@@ -46,7 +46,8 @@ test.describe('public site', () => {
   test('unknown property slug shows the not-found page', async ({ page }) => {
     const res = await page.goto('/properties/this-does-not-exist');
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole('heading', { name: 'Property not found' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Property not found/ })).toBeAttached(); // visually hidden: the animation carries the message
+    await expect(page.getByRole('link', { name: 'Browse properties' })).toBeVisible();
   });
 
   test('sitemap and robots are served; admin is disallowed', async ({ request }) => {

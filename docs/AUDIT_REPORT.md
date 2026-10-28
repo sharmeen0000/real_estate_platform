@@ -1,24 +1,32 @@
-# ApnaProperty — Repository Audit
+# ApnaProperty — Audit Summary
 
-Audit date: 2026-10-27. Branch: `feature/phase2`. Confirmed project: ApnaProperty (monorepo `frontend/`, `backend/`, `database/`; package names still say `@apexestates/*`, a cosmetic leftover).
+This is the **starting-point audit** (2026-10-27) kept for history. The current, maintained status is in
+[`REQUIREMENTS_STATUS.md`](REQUIREMENTS_STATUS.md); verification evidence is in [`VERIFICATION.md`](VERIFICATION.md) and
+[`PERFORMANCE_ACCESSIBILITY.md`](PERFORMANCE_ACCESSIBILITY.md); progress by module is in [`MASTER_PROGRESS.md`](MASTER_PROGRESS.md).
 
-## Verified at audit time (before this session's changes)
+Confirmed project: ApnaProperty (monorepo `frontend/`, `backend/`, `database/`; package names still say `@apexestates/*`, a cosmetic leftover).
+
+## What existed at the start (before the work recorded in the other documents)
+
 | Area | Finding |
 | --- | --- |
-| Backend auth (login/refresh/logout/me) | Code present and coherent: bcrypt, SHA-256 hashed refresh tokens, rotation, reuse detection, family revocation, httpOnly cookie. |
-| Public catalog APIs (6 endpoints) | Present; only `PUBLISHED` properties exposed. |
-| Prisma schema + 3 migrations | Present; covers users, properties, images, leads, activities, appointments, notifications, audit logs, site settings, refresh tokens. |
-| Frontend | Only a placeholder home page + 3 UI primitives. **No admin login, no public site existed.** The "admin login integration" was never implemented. |
-| Admin/CRM/lead/appointment APIs | **Missing** (only documented in API_SPEC.md). |
-| Tests | **None exist** (no test runner, no Playwright). The "53 auth assertions" are not in the repo. |
-| Docker daemon | Was not running at audit start; app/DB could not be exercised. |
+| Backend auth (login/refresh/logout/me) | Present and coherent: bcrypt, SHA-256 hashed refresh tokens, rotation, reuse detection, family revocation, httpOnly cookie |
+| Public catalog APIs (6 endpoints) | Present; only `PUBLISHED` properties exposed |
+| Prisma schema + 2 migrations | Present (the blog migration was added later, making 3) |
+| Frontend | Only a placeholder home page and 3 UI primitives; no admin login and no public site |
+| Admin / CRM / lead / appointment APIs | Missing (documented in API_SPEC.md only) |
+| Tests | None existed; the earlier "53 auth assertions" were not in the repository |
 
-## Gaps still open (not built)
-FAQ and CMS editing, developments public pages, city landing pages, About/Privacy/Terms pages, analytics date filters, CSRF token for cookie endpoints (mitigated today by `SameSite=Lax` + JSON-only + CORS allow-list), Lighthouse measurements, deployment scripts. Blog and CMS likely need a schema migration (requires approval).
+Everything in the "missing" rows has since been built and tested; see the documents linked above.
 
-## Known issues / risks
-- `.env` is gitignored (good). Dev JWT secrets in `.env.example` must be replaced in production.
-- Package/container names still use "apexestates".
+## Still-open items
+
+Maintained in `REQUIREMENTS_STATUS.md` (sections B, C and D), including the optional features not built, the dependency
+vulnerabilities that need major upgrades (Next 16, Zod 4), mobile performance below the 90 target, and the launch steps only the owner can do.
+
+## Standing notes
+
+- `.env` is gitignored; dev secrets in `.env.example` are placeholders and the API refuses to start in production with them.
+- Package and container names still use "apexestates" (cosmetic).
 - Seed data references `/uploads/...webp` files that do not exist on disk; the UI shows a graceful fallback.
-- Login rate limit is 5 per 15 min per IP (strict for shared offices).
-- `refresh` accepts any origin with the cookie; `SameSite=Lax` blocks cross-site POST cookies, but add an Origin check before production.
+- The login rate limit is 5 per 15 minutes per address (strict for shared offices).

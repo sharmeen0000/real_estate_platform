@@ -10,7 +10,7 @@ Never tracked, by design:
 | Category | Examples |
 | --- | --- |
 | Environment / secrets | `.env`, `.env.*`, `*.env` (only `*.example` templates are allowed), `.npmrc`, cloud credentials, `*.pem`, `*.key`, SSH keys (`id_rsa*`, `id_ed25519*`), `*.jks`, `*.keystore`, `.htpasswd` |
-| Database contents | `*.sql` (except reviewed migrations under `database/prisma/migrations/` and `docs/proposed-migrations/`), `*.sql.gz`, `*.dump`, `*.bak`, `*.sqlite*`, `backups/`, `dumps/` |
+| Database contents | `*.sql` (except reviewed migrations under `database/prisma/migrations/`), `*.sql.gz`, `*.dump`, `*.bak`, `*.sqlite*`, `backups/`, `dumps/` |
 | Personal / business data | `*.csv`, `*.xlsx`, `*.xls`, `exports/`, `data-import/`, `private/` (lead and customer exports contain personal data) |
 | Media and build output | `backend/uploads/*` (uploaded property photos), `.next/`, `dist/`, `node_modules/`, `playwright-report/`, `test-results/` |
 | API-client files with tokens | `api.http`, `*.postman_collection.json`, `*.postman_environment.json` |

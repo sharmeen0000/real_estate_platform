@@ -33,3 +33,10 @@ Never send secrets in chat or commit them. Put real values only in the server `.
 | 17 | Write the About text; supply lawyer-reviewed Privacy policy and Terms text and paste them into Site settings | The pages and footer links only appear once text exists; do not publish unreviewed legal text | Varies | **Yes** | `/about`, `/privacy`, `/terms` show your text; footer links appear |
 | 18 | In GitHub: Settings → Code security → enable **Secret scanning** and **Push protection**; protect the `master` branch | Catches secrets pushed from machines without the local hooks | Free (public repos; private depends on plan) | Yes | Settings show both enabled |
 | 19 | On every machine that clones the repo run `npm install` (or `npm run setup:hooks`) | Activates the local secret-scanning hooks (see `docs/REPO_SECURITY.md`) | Free | Yes | `git config core.hooksPath` prints `.githooks` |
+
+## Private artwork (added with the 404 animations)
+
+| # | Action | Why | Cost | Before launch? | Verify |
+| --- | --- | --- | --- | --- | --- |
+| 20 | Back up `frontend/public/animations/` (and your original GIF/WebM sources) somewhere you control | They are deliberately **not** in git/GitHub, so GitHub is not a backup | Free | Yes | You can restore them on a new PC |
+| 21 | Upload that folder to the server once with `scp` (see `ANIMATION_ASSETS.md`) | Git does not carry them, so a fresh server has no animations | Free | Yes | The live 404 pages play the animation |

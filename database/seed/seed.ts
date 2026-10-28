@@ -97,7 +97,7 @@ async function main() {
   const demoUsers = [
     {
       email: 'superadmin@apnaproperty.com',
-      fullName: 'Asad Khan (Super Admin)',
+      fullName: 'shahroz ahmed (Super Admin)',
       role: Role.SUPER_ADMIN,
       phone: '+92-300-1112233',
       avatarUrl: '/uploads/avatars/asad-khan.webp',
@@ -106,7 +106,7 @@ async function main() {
     },
     {
       email: 'admin@apnaproperty.com',
-      fullName: 'Fatima Tariq (Agency Director)',
+      fullName: 'Sharmeen (Agency Director)',
       role: Role.ADMIN,
       phone: '+92-321-2223344',
       avatarUrl: '/uploads/avatars/fatima-tariq.webp',
